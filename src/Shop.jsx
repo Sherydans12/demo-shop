@@ -5,8 +5,6 @@ import {
   ShoppingBag,
   ChevronDown,
   ArrowRight,
-  ArrowLeft,
-  ArrowUpRight,
   Menu,
   Plus,
   Minus,
@@ -15,86 +13,13 @@ import {
   Headphones,
   BatteryFull,
   AudioLines,
-  ArrowUp,
   SlidersHorizontal,
 } from 'lucide-react';
 import { request, Logo, money, normalize, IconButton, Modal, useSaved, categories } from './shared';
 import './shop.css';
 import { Grid, HomeMore, ProductPage, pathFor, Price, label, duration } from './Catalog';
 
-function Hero({ products, open }) {
-  const [index, setIndex] = useState(0);
-  const touch = useRef();
-  const order = ['xm5', 'pro', 'mqtt3be'];
-  const slides = order
-    .map((k) => products.find((p) => p.image === '/audio/' + k + '-1.webp'))
-    .filter(Boolean);
-  if (!slides.length) return null;
-  const current = index % slides.length,
-    p = slides[current];
-  const step = (n) => setIndex((current + n + slides.length) % slides.length);
-  const headlines = [
-    ['Tu música,', 'sin ruido'],
-    ['Tu ritmo,', 'sin cables'],
-    ['Escucha', 'cada detalle'],
-  ];
-  const slide = order.indexOf(p.image.split('/').at(-1).split('-')[0]);
-  const [first, last] = headlines[slide];
-  return (
-    <section
-      aria-label="Productos destacados"
-      className={'hero slide' + (slide + 1)}
-      onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
-      onTouchEnd={(e) => {
-        const d = touch.current - e.changedTouches[0].clientX;
-        if (Math.abs(d) > 60) step(Math.sign(d));
-      }}
-    >
-      <div className="heroart" key={p.id}>
-        <img src={p.image} alt={label(p) + ' en ' + p.color} fetchPriority="high" />
-      </div>
-      <div className="wrap herowrap">
-        <div key={p.id} className="herotext" aria-live="polite">
-          <h1>
-            {first}
-            <br />
-            {last}
-            <span>.</span>
-          </h1>
-          <p>
-            <strong>{label(p)}</strong> con {p.feature.toLocaleLowerCase('es')} y hasta {p.hours}{' '}
-            horas de batería.
-          </p>
-          <button className="primary" onClick={() => open(p)}>
-            Descubrir {p.name} <ArrowUpRight size={20} />
-          </button>
-        </div>
-        {slides.length > 1 && (
-          <div className="controls">
-            <IconButton label="Anterior" onClick={() => step(-1)}>
-              <ArrowLeft />
-            </IconButton>
-            <IconButton label="Siguiente" onClick={() => step(1)}>
-              <ArrowRight />
-            </IconButton>
-            <span>0{current + 1}</span>
-            <div className="track">
-              {slides.map((s, i) => (
-                <button
-                  aria-label={'Mostrar ' + s.name}
-                  aria-pressed={current === i}
-                  onClick={() => setIndex(i)}
-                  key={s.id}
-                />
-              ))}
-            </div>
-            <span>0{slides.length}</span>
-          </div>
-        )}
-      </div>
-    </section>
-  );
-}
+import { Hero, BrandStrip, BrandLogo, StoreFooter } from './Showcase';
 function Qty({ qty, set, max }) {
   return (
     <div className="qty">
@@ -173,6 +98,22 @@ export default function Shop() {
   }
   useEffect(() => {
     refresh();
+    const shortcut = (e) => {
+      if (
+        e.key !== '/' ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey ||
+        e.target.closest('input,textarea,select,[contenteditable],dialog') ||
+        document.querySelector('dialog[open]')
+      )
+        return;
+      e.preventDefault();
+      toggle(false);
+      search('');
+      show('search');
+    };
+    document.addEventListener('keydown', shortcut);
     const hide = (e) => {
       if (!nav.current?.contains(e.target) || e.key === 'Escape') toggle(false);
     };
@@ -180,6 +121,7 @@ export default function Shop() {
     document.addEventListener('keydown', hide);
     window.addEventListener('focus', refresh);
     return () => {
+      document.removeEventListener('keydown', shortcut);
       document.removeEventListener('pointerdown', hide);
       document.removeEventListener('keydown', hide);
       window.removeEventListener('focus', refresh);
@@ -368,25 +310,38 @@ export default function Shop() {
   };
   return (
     <>
-      <header>
+      <header className="storehead">
         <div className="wrap top">
           <IconButton className="mobilemenu" label="Abrir menú" onClick={() => show('menu')}>
             <Menu />
           </IconButton>
           <Logo />
-          <nav>
+          <nav aria-label="Navegación principal">
             <a className={!filter && !route ? 'active' : ''} href="/">
               Inicio
             </a>
             <div ref={nav} className="navdrop">
               <button
                 aria-expanded={menu}
-                className={filter && filter !== 'Ofertas' ? 'active' : ''}
+                className={filter && !brand && filter !== 'Ofertas' ? 'active' : ''}
                 onClick={() => toggle(!menu)}
               >
                 Audífonos <ChevronDown size={15} />
               </button>
-              {menu && <div className="dropdown">{menuItems}</div>}
+              {menu && (
+                <div className="dropdown">
+                  {['Todos', ...categories].map((c) => {
+                    const p = all.find((p) => p.category === c);
+                    return (
+                      <button key={c} onClick={() => browse(c)}>
+                        {p && <img src={p.image} alt="" />}
+                        {c === 'Todos' ? 'Ver todos' : c}
+                        <ArrowRight size={16} />
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
             <button
               className={filter === 'Ofertas' ? 'active' : ''}
@@ -394,11 +349,14 @@ export default function Shop() {
             >
               Ofertas
             </button>
-            <button onClick={() => show('brands')}>Marcas</button>
+            <button className={brand ? 'active' : ''} onClick={() => show('brands')}>
+              Marcas
+            </button>
             <button onClick={() => show('about')}>Nosotros</button>
           </nav>
           <div className="actions">
             <IconButton
+              className="searchTrigger"
               label="Buscar"
               onClick={() => {
                 search('');
@@ -406,6 +364,8 @@ export default function Shop() {
               }}
             >
               <Search />
+              <span>Buscar audífonos</span>
+              <kbd>/</kbd>
             </IconButton>
             <IconButton label="Favoritos" onClick={() => show('favorites')}>
               <Heart />
@@ -430,7 +390,12 @@ export default function Shop() {
             back={() => (history.state?.fromShop ? history.back() : browse())}
           />
         ) : products ? (
-          !filter && <Hero products={all} open={open} />
+          !filter && (
+            <>
+              <Hero products={all} open={open} blocked={!!panel || menu} />
+              <BrandStrip brands={brands} browse={browse} />
+            </>
+          )
         ) : (
           !error && <div className="loading">Cargando audífonos…</div>
         )}
@@ -506,27 +471,10 @@ export default function Shop() {
           </section>
         )}
         {!route && !filter && all.length > 0 && (
-          <HomeMore
-            more={more}
-            expand={expand}
-            all={all}
-            brands={brands}
-            browse={browse}
-            grid={grid}
-          />
+          <HomeMore more={more} expand={expand} all={all} browse={browse} grid={grid} />
         )}
       </main>
-      <footer>
-        <div className="wrap spread">
-          <Logo />
-          <button onClick={() => show('about')}>Ayuda</button>
-          <a href="/admin">Administración</a>
-          <span>Demo · Precios en CLP · Sin cobros reales</span>
-          <IconButton label="Volver arriba" onClick={() => scrollTo({ top: 0 })}>
-            <ArrowUp />
-          </IconButton>
-        </div>
-      </footer>
+      <StoreFooter brands={brands} browse={browse} show={show} />
       {panel && (
         <Modal
           key={panel}
@@ -535,10 +483,14 @@ export default function Shop() {
           kind={panel === 'product' ? 'detail' : 'drawer'}
         >
           {panel === 'brands' && (
-            <div className="mobilelinks">
+            <div className="brandlist">
               {brands.map((b) => (
                 <button key={b} onClick={() => browse('Todos', b)}>
-                  {b}
+                  <span aria-hidden="true">
+                    <BrandLogo brand={b} />
+                  </span>
+                  <span>{b}</span>
+                  <ArrowRight size={18} />
                 </button>
               ))}
             </div>

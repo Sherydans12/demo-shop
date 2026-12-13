@@ -71,18 +71,10 @@ const edits = [
   ['Deporte', 'Para entrenar', '/audio/mx743be-4.webp'],
 ];
 
-export function HomeMore({ all, brands, browse, grid, more, expand }) {
+export function HomeMore({ all, browse, grid, more, expand }) {
   const rest = all.filter((p) => !p.featured);
   return (
     <>
-      <section className="wrap brands" aria-label="Comprar por marca">
-        {brands.map((b) => (
-          <button key={b} onClick={() => browse('Todos', b)}>
-            {b}
-            <ArrowUpRight />
-          </button>
-        ))}
-      </section>
       <section className="wrap collection">
         <h2>¿Cómo escuchas?</h2>
         <div className="stories">

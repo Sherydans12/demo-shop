@@ -111,12 +111,6 @@ nav button:hover {
   isolation: isolate;
   overflow: hidden;
 }
-.slide2 {
-  background: linear-gradient(30deg, #f1daff, #e3d2f7, #b199d7);
-}
-.slide3 {
-  background: linear-gradient(30deg, #f5dfd3, #e5d1c4, #c9ad9c);
-}
 @keyframes fade {
   from {
     opacity: 0.3;
@@ -130,7 +124,6 @@ nav button:hover {
   padding: 0 0 3.6% 1.45%;
 }
 .herotext {
-  animation: appear 0.43s ease-out;
   width: 47%;
 }
 .herotext h1 {
@@ -141,15 +134,6 @@ nav button:hover {
 }
 .herotext h1 span {
   color: #2559f6;
-}
-.slide3 h1 {
-  font-size: clamp(4rem, 6.1vw, 8.5rem);
-}
-.slide2 h1 span {
-  color: #753bcc;
-}
-.slide3 h1 span {
-  color: #a96346;
 }
 .herotext p {
   color: #232c3a;
@@ -197,25 +181,6 @@ nav button:hover {
 }
 .controls span:last-child {
   opacity: 0.6;
-}
-.track {
-  display: flex;
-  width: 84px;
-}
-.track button {
-  flex: 1;
-  height: 34px;
-  display: grid;
-  align-items: center;
-}
-.track button:after {
-  content: '';
-  height: 2px;
-  background: #181f3430;
-}
-.track button[aria-pressed='true']:after,
-.track button:hover:after {
-  background: var(--ink);
 }
 .catalog {
   padding: clamp(42px, 4vw, 78px) 0 90px;
@@ -347,24 +312,6 @@ nav button:hover {
   font-size: 14px;
   padding: 10px 6px;
 }
-footer {
-  border-top: 1px solid var(--line);
-  padding: 34px 0;
-  font-size: 0.93rem;
-}
-footer .spread {
-  justify-content: flex-start;
-  gap: 30px;
-  flex-wrap: wrap;
-}
-footer .logo {
-  width: 100px;
-}
-footer span {
-  margin-left: auto;
-  color: var(--muted);
-  font-size: 0.85rem;
-}
 .mobilelinks > * {
   display: block;
   font-size: 20px;
@@ -476,9 +423,6 @@ summary {
   .herotext h1 {
     font-size: 7.1vw;
   }
-  .slide3 h1 {
-    font-size: 6.3vw;
-  }
   .herotext p {
     font-size: clamp(15px, 1.65vw, 18px);
     margin: 17px 0 22px;
@@ -537,10 +481,6 @@ summary {
     grid-template-columns: auto 1fr auto;
     gap: 12px;
   }
-  footer span {
-    width: 100%;
-    order: 5;
-  }
 }
 @media (max-width: 700px) {
   .top {
@@ -558,10 +498,6 @@ summary {
     height: clamp(585px, 151vw, 765px);
   }
 
-  .slide1 {
-    background: linear-gradient(101deg, #a9cffa, #93b6ef, #7599d8);
-  }
-
   .herowrap {
     align-items: start;
     justify-content: center;
@@ -575,9 +511,6 @@ summary {
   .herotext h1 {
     font-size: clamp(50px, 12.6vw, 71px);
     line-height: 1.01;
-  }
-  .slide3 h1 {
-    font-size: clamp(43px, 11.5vw, 68px);
   }
   .herotext p {
     font-size: clamp(15px, 3.7vw, 20px);
@@ -598,9 +531,7 @@ summary {
     width: 35px;
     height: 35px;
   }
-  .controls .icon:nth-child(2) {
-    order: 5;
-  }
+
   .controls span:first-of-type {
     margin: 0 0 0 5px;
   }
@@ -679,18 +610,6 @@ summary {
   .filters button {
     font-size: 13px;
     padding: 8px 12px;
-  }
-  footer .spread {
-    gap: 20px;
-  }
-  footer .logo {
-    width: 84px;
-  }
-  footer .icon {
-    display: none;
-  }
-  footer {
-    font-size: 13px;
   }
   .detailgrid {
     display: block;

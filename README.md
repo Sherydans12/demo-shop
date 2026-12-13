@@ -22,7 +22,7 @@ El comando de generación protege un archivo existente de sobrescritura. Si ya e
 4. Crea o edita productos. Para una oferta indica un precio anterior mayor que el actual. Usa cero para quitar el descuento. Puedes elegir la marca y el uso recomendado, añadir hasta seis fotografías JPG, PNG o WebP de 5 MB cada una y marcar la portada con la estrella.
 5. Marca los modelos que quieras destacar o etiquetar como nuevos. El icono del ojo oculta productos y conserva su historial. El filtro de stock bajo incluye productos visibles con tres unidades o menos.
 
-El carrusel utiliza las portadas originales de Sony WH-1000XM5, Apple AirPods Pro 3 y Beats Studio Pro. Si cambias su portada u ocultas el modelo, se retira la diapositiva. La sección de destacados se gestiona por separado.
+El carrusel presenta Sony WH-1000XM5, Apple AirPods Pro 3, JBL Tune 770NC y Beats Studio Pro. Cambia cada siete segundos, permite pausar y respeta el movimiento reducido. Los logos filtran el catálogo y la tecla `/` abre la búsqueda. Si cambias su portada u ocultas el modelo, se retira la diapositiva. La sección de destacados se gestiona por separado.
 
 Al abrir una base anterior a la versión multimarca, la tienda archiva los ocho modelos de ejemplo que conservan nombre y foto originales. Los pedidos y las referencias originales se mantienen para permitir cancelaciones. Los productos personalizados siguen disponibles para completar su marca desde el panel. La migración se ejecuta una única vez.
 

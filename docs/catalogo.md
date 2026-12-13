@@ -25,3 +25,7 @@ Referencias de las imágenes de demostración en `public/audio` por archivo y or
 - Apple Chile — [AirPods Pro 3](https://www.apple.com/cl/airpods-pro/specs/) y [AirPods Max 2](https://www.apple.com/cl/shop/buy-airpods/airpods-max-2).
 - JBL — [Tune 520BT](https://www.jbl.com/TUNE520BT.html) y [Tune 770NC](https://www.jbl.com/TUNE770NC.html).
 - Beats — [catálogo de Apple Chile](https://www.apple.com/cl/shop/home/accessories/headphones-speakers/beats) y [autonomía y recarga](https://support.apple.com/es-cl/guide/beats/devc8a939c17/web).
+
+## Portada y navegación
+
+Los logotipos de [Apple](https://commons.wikimedia.org/wiki/File:Apple_logo_black.svg), [Beats](https://commons.wikimedia.org/wiki/File:Beats_Electronics_logo.svg), [JBL](https://commons.wikimedia.org/wiki/File:JBL-Logo.svg) y [Sony](https://commons.wikimedia.org/wiki/File:Sony_logo.svg) se sirven desde `public/brands`. Fuente de la imagen adicional de portada del [JBL Tune 770NC](https://media.hifi.lu/sys-master/products/9298722422814/2160x2160.33004728_1.webp).

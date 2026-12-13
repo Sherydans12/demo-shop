@@ -47,9 +47,43 @@ try {
   const data = async () => await (await p.request.get(host + '/api/admin')).json();
   assert.equal((await p.request.get(host + '/api/admin')).status(), 401);
   await p.goto(host, { waitUntil: 'networkidle' });
-  await click('Siguiente');
+  await button('Reproducir carrusel').waitFor();
+  assert.equal(await p.locator('.brands img').count(), 4);
+  await p.emulateMedia({ reducedMotion: 'no-preference' });
+  await p.locator('.tone-pro.showing').waitFor();
+  await click('Pausar carrusel');
+  assert.equal(
+    await p.locator('.track i').evaluate((el) => getComputedStyle(el).animationPlayState),
+    'paused',
+  );
+  await p.emulateMedia({ reducedMotion: 'reduce' });
   await shot('slide2');
+  for (const width of [320, 390, 540, 701, 820, 931, 1110, 1280, 1600]) {
+    await p.setViewportSize({ width, height: 860 });
+    for (let i = 0; i < 4; i++) {
+      await click('Siguiente');
+      const fits = await p.evaluate(() => {
+        const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+        return (
+          document.documentElement.scrollWidth <= innerWidth &&
+          box('.showing .offer').bottom <
+            box(innerWidth < 701 ? '.showing .heroart img' : '.controls').top &&
+          box('.showing h1').top >= box('.hero').top
+        );
+      });
+      assert.ok(fits, 'Banner ' + i + ' en ' + width + 'px');
+    }
+  }
+  await p.setViewportSize({ width: 1366, height: 920 });
   await click('Anterior');
+  await p.keyboard.press('/');
+  await p.getByRole('searchbox').waitFor();
+  await p.keyboard.press('Escape');
+  await p.getByRole('dialog').waitFor({ state: 'hidden' });
+  await click('Ver productos de JBL');
+  assert.equal(await p.locator('article').count(), 2);
+  await p.getByRole('banner').getByRole('link', { name: 'Inicio', exact: true }).click();
+  await p.locator('.hero').waitFor();
   await click('Mostrar más modelos');
   assert.equal(await p.locator('article').count(), 16);
   await click('Marcas');
