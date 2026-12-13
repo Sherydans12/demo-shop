@@ -35,12 +35,12 @@ function Orders({ orders, busy, change }) {
       <div className="admintitle">
         <h1>Pedidos</h1>
         <small>
-          {orders.filter(pending).length} abiertos · {orders.length} en total · Compras simuladas
+          {orders.filter(pending).length} por atender · {orders.length} en total · Compras simuladas
         </small>
       </div>
       <div className="orderlist">
         <div className="toolbar">
-          <SearchBox q={q} search={search} placeholder="Buscar número, alias o producto" />
+          <SearchBox q={q} search={search} placeholder="N.º, alias o producto" />
           <select
             aria-label="Filtrar pedidos"
             value={filter}
@@ -93,15 +93,15 @@ function Order({ o, change, busy }) {
       </div>
       <small>{new Date(o.created).toLocaleString('es-CL', { timeZone: 'America/Santiago' })}</small>
       {o.items.map((i) => (
-        <div className="spread" key={i.id}>
+        <div className="spread orderitem" key={i.id}>
           <span>
             {i.qty} × {i.name} · {i.color}
           </span>
-          {money(i.qty * i.price)}
+          <span>{money(i.qty * i.price)}</span>
         </div>
       ))}
       <div className="spread">
-        <b>{money(o.total)}</b>
+        <b>Total {money(o.total)}</b>
         {['Pendiente', 'Preparando'].includes(o.status) && (
           <div className="ops">
             <button className="link" disabled={busy} onClick={() => change(o.id, 'Cancelado')}>

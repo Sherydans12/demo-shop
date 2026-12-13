@@ -498,14 +498,16 @@ export default function Shop() {
                       {product.stock ? product.stock + ' unidades disponibles' : 'Agotado'}
                     </li>
                   </ul>
-                  {buy(product)}
-                  <a
-                    className="link fullproduct"
-                    href={pathFor(product)}
-                    onClick={(e) => details(e, product)}
-                  >
-                    Ver detalles <ArrowRight size={19} />
-                  </a>
+                  <div className="quickactions">
+                    {buy(product)}
+                    <a
+                      className="link fullproduct"
+                      href={pathFor(product)}
+                      onClick={(e) => details(e, product)}
+                    >
+                      Ver detalles <ArrowRight size={19} />
+                    </a>
+                  </div>
                 </div>
               </div>
             ) : (
@@ -517,7 +519,7 @@ export default function Shop() {
                 <input
                   autoFocus
                   type="search"
-                  placeholder="Buscar por marca, modelo o color"
+                  placeholder="Marca, modelo o color"
                   aria-label="Buscar por marca, modelo o color"
                   value={query}
                   onChange={(e) => search(e.target.value)}
@@ -580,7 +582,7 @@ export default function Shop() {
                         )}
                       </div>
                       <div className="end">
-                        {money(p.price * p.qty)}
+                        <span>{money(p.price * p.qty)}</span>
                         {panel === 'bag' && (
                           <IconButton label={'Eliminar ' + p.name} onClick={() => setQty(p, 0)}>
                             <Trash2 size={17} />

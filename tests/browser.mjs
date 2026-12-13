@@ -44,6 +44,42 @@ try {
   const button = (name) => p.getByRole('button', { name, exact: true });
   const click = (name) => button(name).click();
   const shot = (name) => p.screenshot({ path: 'tmp/' + name + '.png' });
+
+  // Check the active dialog too: it can clip controls even when the page fits.
+  const checkLayout = async (view) => {
+    const original = p.viewportSize();
+    for (const [width, height] of [
+      [320, 640],
+      [390, 844],
+      [600, 800],
+      [768, 1024],
+      [812, 375],
+      [1024, 768],
+      [1440, 900],
+    ]) {
+      await p.setViewportSize({ width, height });
+      const issues = await p.evaluate(() => {
+        const root =
+          Array.from(document.querySelectorAll('dialog[open]')).at(-1) || document.documentElement;
+        const issues = [];
+        if (root.scrollWidth > root.clientWidth + 1) issues.push('desborde horizontal');
+        for (const el of root.querySelectorAll(
+          '.toolbar input,.toolbar select,.mobilelinks button,.buy .primary,.gallerynav,.item .qty,.edfooter button,.adminnav button,.order .ops button,.filters select,.modalhead .icon,.quickactions .fullproduct',
+        )) {
+          const r = el.getBoundingClientRect();
+          if (!r.width) continue;
+          const bounds = root.getBoundingClientRect();
+          if (r.left < bounds.left - 1 || r.right > bounds.right + 1)
+            issues.push(el.className || el.tagName);
+          if (el.closest('.edfooter') && r.bottom > innerHeight)
+            issues.push('guardar fuera de pantalla');
+        }
+        return issues;
+      });
+      assert.deepEqual(issues, [], view + ' en ' + width + 'x' + height);
+    }
+    await p.setViewportSize(original);
+  };
   const data = async () => await (await p.request.get(host + '/api/admin')).json();
   assert.equal((await p.request.get(host + '/api/admin')).status(), 401);
   await p.goto(host, { waitUntil: 'networkidle' });
@@ -60,6 +96,21 @@ try {
   await shot('slide2');
   for (const width of [320, 390, 540, 701, 820, 931, 1110, 1280, 1600]) {
     await p.setViewportSize({ width, height: 860 });
+    const logosFit = await p.locator('.brands img').evaluateAll((imgs) =>
+      imgs.every((img) => {
+        const rect = img.getBoundingClientRect(),
+          box = img.parentElement.getBoundingClientRect();
+        const sony = img.alt === 'Sony';
+        const minHeight = innerWidth < 701 ? (sony ? 14 : 35) : sony ? 22 : 43;
+        return (
+          img.naturalWidth > 0 &&
+          rect.height >= minHeight &&
+          rect.width <= box.width &&
+          box.height >= 44
+        );
+      }),
+    );
+    assert.ok(logosFit, 'Logos en ' + width + 'px');
     for (let i = 0; i < 4; i++) {
       await click('Siguiente');
       const fits = await p.evaluate(() => {
@@ -99,10 +150,12 @@ try {
   await click('Favoritos');
   await p.getByRole('dialog').getByText('Sony WH-1000XM5').click();
   await shot('detail');
+  await checkLayout('Vista rápida');
   await p.getByRole('link', { name: 'Ver detalles' }).click();
   await button('Foto siguiente').waitFor();
   await p.reload({ waitUntil: 'networkidle' });
   await shot('product');
+  await checkLayout('Ficha de producto');
   await click('Foto siguiente');
   assert.ok((await p.locator('.frame img').getAttribute('src')).endsWith('xm5-2.webp'));
   await click('Ampliar imagen');
@@ -113,7 +166,9 @@ try {
   await p.setViewportSize({ width: 1366, height: 920 });
   await click('Sumar unidad');
   await click('Agregar a la bolsa');
+  await checkLayout('Bolsa');
   await click('Finalizar compra');
+  await checkLayout('Confirmación de compra');
   await p.getByLabel('Alias de prueba').fill('Oyente QA');
   await click('Confirmar pedido de prueba');
   await p.getByText('Pedido #1', { exact: true }).waitFor();
@@ -157,6 +212,7 @@ try {
   await click('Destacar WH-1000XM5');
   await button('Quitar de destacados WH-1000XM5').waitFor();
   await click('Pedidos');
+  await checkLayout('Pedidos');
   await click('Preparar');
   await p.getByText('Preparando', { exact: true }).filter({ visible: true }).first().waitFor();
   await click('Cancelar pedido');
@@ -167,6 +223,17 @@ try {
   await click('Editar WH-1000XM5');
 
   await shot('admin-edit');
+  await checkLayout('Editor');
+  await p.setViewportSize({ width: 390, height: 700 });
+  const form = p.locator('#productform');
+  await form.hover();
+  await p.mouse.wheel(0, 3000);
+  await p.waitForFunction(() => document.querySelector('#productform').scrollTop > 0);
+  await p.locator('.mobilepreview').click();
+  await p.locator('.editor .shoppreview').waitFor();
+  await p.locator('.mobilepreview').click();
+  assert.ok(await form.evaluate((el) => el.scrollTop > 0));
+  await p.setViewportSize({ width: 1366, height: 920 });
   await p.getByLabel('Modelo', { exact: true }).fill('Modelo en borrador');
   await p.getByLabel('Unidades').fill('0');
   assert.equal(await p.locator('.editor .tag').textContent(), 'Agotado');
@@ -212,9 +279,13 @@ try {
   assert.ok((await p.request.get(host + added.gallery[0])).ok());
   await p.setViewportSize({ width: 390, height: 844 });
   await shot('admin-mobile');
+  await p.getByLabel('Filtrar inventario').selectOption({ label: 'Ocultos (1)' });
+  assert.equal(await p.locator('.itemrow').count(), 1);
+  await p.getByLabel('Filtrar inventario').selectOption('0');
   await p.locator('.itemrow .inspect').first().click();
   await p.locator('.mobilecard .shoppreview .secondary').click();
   await p.locator('.sampledetail .frame img').waitFor();
+  await checkLayout('Vista previa del panel');
   await p.keyboard.press('Escape');
   await p.keyboard.press('Escape');
   await click('Editar WH-1000XM5');
@@ -234,7 +305,9 @@ try {
   assert.equal((await p.request.get(host + '/api/admin')).status(), 401);
   await p.goto(host, { waitUntil: 'networkidle' });
   await click('Abrir menú');
+  await checkLayout('Menú');
   await click('Ofertas');
+  await checkLayout('Filtros');
   assert.equal(await p.locator('article').count(), 5);
   await click('Buscar');
   await p.getByRole('searchbox').fill('prueba');

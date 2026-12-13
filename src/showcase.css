@@ -210,12 +210,16 @@
   margin: 1.2em 0 1.45em;
 }
 .herotext p strong {
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .offer {
   display: flex;
   align-items: center;
   gap: clamp(16px, 1.7vw, 32px);
+}
+.offer .primary {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .offer strong {
   font-size: clamp(18px, 1.48vw, 28px);
@@ -299,8 +303,8 @@
 /* Marcas */
 .brands {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  padding: 18px 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: clamp(18px, 1.75vw, 30px) 0;
   border-bottom: 1px solid var(--line);
   align-items: center;
   row-gap: 16px;
@@ -308,14 +312,16 @@
 .brands button {
   justify-content: center;
   position: relative;
-  min-height: 48px;
+  min-width: 0;
+  min-height: clamp(56px, 4.8vw, 76px);
+  overflow-wrap: anywhere;
   transition: transform 0.25s ease;
 }
 .brands button:not(:nth-child(4n)):not(:last-child):after {
   position: absolute;
   right: 0;
   content: '';
-  height: 24px;
+  height: 62%;
   width: 1px;
   background: #e4e6ec;
 }
@@ -338,7 +344,17 @@
   height: 40px;
 }
 .brands .mark {
-  filter: none;
+  max-width: 84%;
+  height: clamp(44px, 4vw, 68px);
+}
+.brands .mark-apple {
+  height: clamp(43px, 3.9vw, 66px);
+}
+.brands .mark-jbl {
+  height: clamp(48px, 4.4vw, 76px);
+}
+.brands .mark-sony {
+  height: clamp(22px, 2.1vw, 36px);
 }
 .brands button:hover .mark,
 .brands button:focus-visible .mark {
@@ -386,6 +402,8 @@
 }
 .footgrid button:not(.icon) {
   display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   line-height: 1.45;
   padding: 6px 0;
   font-size: 15px;
@@ -464,12 +482,6 @@
   .herotext {
     width: 51%;
   }
-  .heroFoot .track {
-    width: 95px;
-  }
-  .mark-sony {
-    height: 15px;
-  }
 }
 @media (max-width: 700px) {
   .storehead .top {
@@ -506,19 +518,9 @@
   .heroFoot .controls {
     left: 50%;
     transform: translateX(-50%);
-    gap: 7px;
     bottom: 15px;
   }
-  .controls .icon {
-    width: 38px;
-    height: 38px;
-  }
-  .heroFoot .track {
-    width: 86px;
-  }
-  .controls span:first-of-type {
-    margin-left: 5px;
-  }
+
   .hero .heroart {
     inset: 48% 0 10%;
   }
@@ -527,22 +529,24 @@
     height: 86%;
   }
   .brands {
-    padding: 12px 0;
+    grid-template-columns: 0.8fr 0.87fr 1.02fr 1.31fr;
+    padding: 14px 0;
   }
   .brands button {
-    min-height: 40px;
+    min-height: 50px;
   }
-  .mark {
-    height: 28px;
+  .brands .mark {
+    height: clamp(36px, 10.4vw, 46px);
   }
-  .mark-sony {
-    height: 11px;
+  .brands .mark-apple {
+    height: clamp(35px, 10vw, 45px);
   }
-  .mark-jbl {
-    height: 30px;
+  .brands .mark-jbl {
+    height: clamp(39px, 11vw, 50px);
   }
-  .mark-apple {
-    height: 27px;
+  .brands .mark-sony {
+    height: clamp(14px, 4.4vw, 23px);
+    max-width: 84%;
   }
   .footgrid {
     padding-block: 44px;
@@ -560,7 +564,6 @@
   }
   .footgrid button:not(.icon) {
     font-size: 14px;
-    min-height: 38px;
   }
   .footgrid h3 {
     font-size: 14px;
@@ -595,7 +598,66 @@
   .footgrid > div:nth-child(4) {
     grid-column: 1/-1;
   }
-  .mark-sony {
-    height: 9px;
+}
+@media (max-width: 930px) {
+  .storehead .actions {
+    gap: 0;
+  }
+  .storehead .icon {
+    height: 44px;
+    width: 44px;
+  }
+  .controls .icon,
+  .controls .icon.autoplay {
+    width: 44px;
+    height: 44px;
+  }
+  .track button {
+    height: 44px;
+  }
+  .heroFoot .track {
+    width: 108px;
+  }
+  .heroFoot .controls {
+    gap: 6px;
+  }
+  .controls span:first-of-type {
+    margin-left: 0;
+  }
+  .footgrid button:not(.icon),
+  .footnote a {
+    min-height: 44px;
+  }
+}
+@media (max-width: 370px) {
+  .storehead .top {
+    gap: 4px;
+  }
+  .heroFoot .track {
+    width: 88px;
+  }
+  .heroFoot .controls {
+    gap: 4px;
+  }
+  .footgrid > div:nth-child(4) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 12px;
+  }
+  .footgrid > div:nth-child(4) h3 {
+    grid-column: 1/-1;
+  }
+}
+@media (max-height: 500px) {
+  .storehead .top {
+    height: 56px;
+  }
+  .storehead .dropdown {
+    max-height: calc(100dvh - 66px);
+    overflow-y: auto;
+    top: 100%;
+  }
+  .catalog {
+    scroll-margin-top: 56px;
   }
 }

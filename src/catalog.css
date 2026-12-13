@@ -165,7 +165,7 @@
 }
 .gallery {
   position: sticky;
-  top: 24px;
+  top: 96px;
 }
 .frame {
   position: relative;
@@ -189,6 +189,11 @@
   width: 72%;
   height: 72%;
   margin-bottom: 4%;
+}
+.frame:not(.expanded):has(.gallerynav) img.cover {
+  height: min(72%, calc(100% - 92px));
+  margin-bottom: 0;
+  bottom: max(68px, 16%);
 }
 .frame > .icon {
   position: absolute;
@@ -272,6 +277,11 @@
 }
 .info .price s {
   font-size: 1.1rem;
+}
+.info p,
+.info dd,
+.brandlist button {
+  overflow-wrap: anywhere;
 }
 .info .stock {
   display: block;
@@ -388,9 +398,9 @@
     top: 10px;
     right: 10px;
   }
-  .frame img.cover {
-    height: 67%;
-    margin-bottom: 9%;
+  .frame:not(.expanded):has(.gallerynav) img.cover {
+    height: min(72%, calc(100% - 80px));
+    bottom: max(60px, 16%);
   }
   .gallerynav {
     bottom: 10px;
@@ -414,10 +424,21 @@
     justify-content: space-between;
     width: 100%;
   }
+  .filters .selects {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    border-block: 1px solid var(--line);
+  }
+  .filters .selects label {
+    min-width: 0;
+    gap: 6px;
+  }
   .filters .selects select {
     padding-inline: 0;
-    font-size: 13px;
-    max-width: 36vw;
+    font-size: 14px;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
   }
 }
 .frame:not(.expanded) img:not(.cover) {
@@ -428,6 +449,7 @@
 .frame.expanded img.cover {
   width: 100%;
   margin: 0;
+  height: calc(100% - 80px);
 }
 .frame.expanded img {
   cursor: zoom-in;
@@ -464,8 +486,69 @@
   }
   .detail .detailgrid .tile {
     aspect-ratio: 1.65;
+    max-height: 32dvh;
   }
   .heroart {
     top: 48%;
+  }
+}
+@media (max-width: 930px) {
+  .gallerynav .icon,
+  .frame > .icon {
+    width: 44px;
+    height: 44px;
+  }
+  .thumbnails {
+    gap: 6px;
+  }
+  .thumbnails button {
+    width: calc((100% - 30px) / 6);
+  }
+  .info .buy {
+    gap: 8px;
+  }
+  .info .buy .primary {
+    padding: 12px 6px;
+    min-height: 50px;
+  }
+  .crumb {
+    margin-block: 6px;
+  }
+}
+@media (max-width: 370px) {
+  .filters .selects svg {
+    display: none;
+  }
+  .filters .selects select {
+    font-size: 13px;
+  }
+  .detail .detailgrid .tile {
+    aspect-ratio: 1.9;
+  }
+  .info h1 {
+    font-size: 30px;
+  }
+}
+@media (max-height: 580px) {
+  .gallery {
+    position: static;
+  }
+  .lightbox {
+    max-height: 98dvh;
+  }
+  .lightbox .modalbody {
+    padding: 6px 14px;
+  }
+  .lightbox .modalhead {
+    margin: 0 0 6px;
+  }
+  .frame.expanded {
+    height: calc(98dvh - 62px);
+  }
+  .frame.expanded img {
+    height: calc(100% - 60px);
+  }
+  .frame.expanded .gallerynav {
+    bottom: 5px;
   }
 }

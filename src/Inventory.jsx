@@ -31,12 +31,12 @@ const filters = [
   ['Visibles', Eye, (p) => p.active],
 ];
 const sorting = {
-  'Orden de tienda': null,
+  'Por defecto': null,
   'Menor stock': (a, b) => a.stock - b.stock,
   'Mayor stock': (a, b) => b.stock - a.stock,
   'Menor precio': (a, b) => a.price - b.price,
   'Mayor precio': (a, b) => b.price - a.price,
-  'Marca y modelo': (a, b) => label(a).localeCompare(label(b), 'es'),
+  'Marca A-Z': (a, b) => label(a).localeCompare(label(b), 'es'),
 };
 
 function download(rows) {
@@ -96,7 +96,7 @@ export function Inventory({ products, busy, save, edit, selected, select }) {
   const [q, search] = useState(''),
     [filter, choose] = useState(0),
     [brand, byBrand] = useState(''),
-    [sort, order] = useState('Orden de tienda'),
+    [sort, order] = useState('Recomendado'),
     [preview, show] = useState(false);
   const matching = products.filter(
     (p) =>
@@ -147,13 +147,13 @@ export function Inventory({ products, busy, save, edit, selected, select }) {
       <div className="workarea">
         <div className="inventory">
           <div className="toolbar">
-            <SearchBox q={q} search={search} placeholder="Buscar modelo, color o formato" />
+            <SearchBox q={q} search={search} placeholder="Modelo, color o formato" />
             <select
               value={brand}
               aria-label="Filtrar por marca"
               onChange={(e) => byBrand(e.target.value)}
             >
-              <option value="">Todas las marcas</option>
+              <option value="">Marcas</option>
               {[
                 ...new Set(products.map((p) => p.brand)),
                 ...(brand && !products.some((p) => p.brand === brand) ? [brand] : []),
@@ -175,6 +175,19 @@ export function Inventory({ products, busy, save, edit, selected, select }) {
                 ))}
               </select>
             </div>
+            <div className="mobilefilter">
+              <select
+                aria-label="Filtrar inventario"
+                value={filter}
+                onChange={(e) => choose(Number(e.target.value))}
+              >
+                {filters.map(([name, , test], i) => (
+                  <option key={name} value={i}>
+                    {name} ({matching.filter(test).length})
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
           <div className="filterbar">
             {filters.map(([name, Icon, test], i) => (
@@ -187,7 +200,7 @@ export function Inventory({ products, busy, save, edit, selected, select }) {
           </div>
           <small className="quicktip">
             <MousePointerClick size={16} />
-            Selecciona el precio o el stock para editarlos directamente.
+            Toca el precio o el stock para editarlo.
           </small>
           <div className="stockrow colnames">
             <span>Producto</span>

@@ -74,7 +74,7 @@ nav button:hover {
 .actions {
   justify-self: end;
   gap: 10px;
-  margin-right: -9px;
+  margin-right: -6px;
 }
 .actions svg {
   width: 23px;
@@ -186,6 +186,9 @@ nav button:hover {
   padding: clamp(42px, 4vw, 78px) 0 90px;
   min-height: 50vh;
 }
+.sectiontitle .link {
+  flex: none;
+}
 .sectiontitle {
   margin-bottom: 28px;
 }
@@ -255,6 +258,14 @@ nav button:hover {
 .sale {
   background: var(--blue);
 }
+.grid article {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.grid article > .price {
+  margin-top: auto;
+}
 .productline {
   margin: 18px 0 10px;
 }
@@ -290,6 +301,7 @@ nav button:hover {
   flex-wrap: wrap;
 }
 .filters div {
+  min-width: 0;
   gap: 7px;
   flex-wrap: wrap;
 }
@@ -306,6 +318,7 @@ nav button:hover {
   color: white;
 }
 .filters select {
+  max-width: min(42vw, 280px);
   border: 0;
   margin: 0;
   width: auto;
@@ -327,6 +340,7 @@ nav button:hover {
   overflow-wrap: anywhere;
 }
 .item img {
+  flex: none;
   width: 80px;
   border-radius: 10px;
 }
@@ -334,6 +348,7 @@ nav button:hover {
   margin: 4px 0;
 }
 .rowproduct {
+  min-width: 0;
   gap: 16px;
   flex: 1;
 }
@@ -341,6 +356,8 @@ nav button:hover {
   font-size: 1rem;
 }
 .item .end {
+  flex: none;
+  white-space: nowrap;
   display: grid;
   justify-items: end;
   gap: 12px;
@@ -369,7 +386,7 @@ nav button:hover {
 }
 .detailgrid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
   gap: 32px;
   overflow-wrap: anywhere;
@@ -643,9 +660,7 @@ summary {
   .top .logo {
     width: 85px;
   }
-  .actions .icon {
-    width: 36px;
-  }
+
   .herotext p {
     font-size: 14px;
   }
@@ -657,5 +672,271 @@ summary {
   }
   .buy svg:not(.qty svg) {
     display: none;
+  }
+}
+/* En móvil el acceso a la compra queda a mano al leer la descripción. */
+@media (max-width: 930px) {
+  .drawer > .modalbody {
+    padding-top: 0;
+  }
+  .drawer .modalhead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: white;
+    padding: 14px 0;
+    margin: 0 0 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .drawer .item .icon:not(.qty .icon),
+  .detail .modalhead .icon,
+  .drawer .modalhead .icon,
+  .info .heart {
+    width: 44px;
+    height: 44px;
+  }
+  .filters button,
+  .filters select,
+  .fullproduct,
+  .crumb button,
+  .qty .icon {
+    min-height: 44px;
+  }
+  .qty .icon {
+    width: 42px;
+  }
+  .buy .primary {
+    min-height: 50px;
+    gap: 6px;
+    font-size: 14px;
+    padding: 12px 8px;
+  }
+  .detailgrid {
+    gap: 20px;
+  }
+  .quickactions {
+    position: sticky;
+    bottom: 0;
+    background: white;
+    border-top: 1px solid var(--line);
+    padding: 12px 0 max(6px, env(safe-area-inset-bottom));
+    z-index: 1;
+  }
+  .detail .quickactions .fullproduct {
+    margin-top: 2px;
+    display: flex;
+  }
+  .detail > .modalbody {
+    padding: 16px 18px 0;
+  }
+  .detail > .modalbody > .modalhead {
+    margin-bottom: 14px;
+  }
+  .detail .detailgrid > div:last-child {
+    min-width: 0;
+  }
+  .detail li {
+    font-size: 14px;
+  }
+  .detail .detailgrid ul {
+    margin-block: 14px;
+  }
+  .tile .heart::after,
+  .productline .quick::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
+  .tile .heart,
+  .productline .quick {
+    width: 34px;
+    height: 34px;
+  }
+  .productline {
+    gap: 6px;
+  }
+  .productline button:first-child {
+    min-height: 44px;
+  }
+  .catalog:has(.filters) .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .catalog:has(.filters) .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .filters {
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .filters button {
+    padding: 8px 10px;
+  }
+  .filters > div:first-child {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .rowproduct {
+    gap: 10px;
+  }
+  .productline h3 {
+    font-size: clamp(14px, 3.9vw, 17px);
+  }
+  .productline .quick {
+    align-self: flex-start;
+    margin-top: 12px;
+  }
+  .productline .quick::after {
+    inset: -5px;
+  }
+  .item .end {
+    gap: 4px;
+  }
+  .item {
+    padding: 14px 0;
+  }
+  .detailgrid .buy {
+    gap: 8px;
+  }
+  .detailgrid .buy .primary,
+  .info .buy .primary {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 530px) {
+  .filters > div:first-child {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .filters button {
+    text-align: center;
+    padding: 6px 2px;
+  }
+  .item:has(.qty) {
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1fr) auto;
+    gap: 6px 10px;
+  }
+  .item:has(.qty) .grow,
+  .item:has(.qty) .end {
+    display: contents;
+  }
+  .item:has(.qty) > img {
+    grid-row: 1/4;
+  }
+  .item:has(.qty) .grow > :not(.qty) {
+    grid-column: 2/-1;
+  }
+  .item:has(.qty) .grow > small:first-of-type {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .item:has(.qty) .end > span {
+    grid-column: 3;
+    grid-row: 2;
+    font-weight: 650;
+    justify-self: end;
+  }
+  .item:has(.qty) .qty {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  .item:has(.qty) .end > .icon {
+    grid-column: 3;
+    grid-row: 3;
+    justify-self: end;
+  }
+}
+@media (max-width: 410px) {
+  .detail .buy svg:not(.qty svg),
+  .info .buy svg:not(.qty svg) {
+    display: none;
+  }
+  .drawer .modalbody {
+    padding-inline: 16px;
+  }
+  .drawer .rowproduct .price {
+    gap: 4px;
+    font-size: 14px;
+  }
+  .drawer .rowproduct img {
+    width: 52px;
+  }
+  .grid .price {
+    font-size: 15px;
+    gap: 4px;
+  }
+  .grid .price s {
+    font-size: 12px;
+  }
+  .drawer form .primary {
+    font-size: 14px;
+    gap: 8px;
+    padding-inline: 12px;
+  }
+  .item .end {
+    font-size: 13px;
+  }
+}
+@media (max-height: 500px) and (min-width: 540px) {
+  .detailgrid {
+    display: grid;
+    grid-template-columns: 36% minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+  .detail .tile,
+  .detail .detailgrid .tile {
+    position: sticky;
+    top: 10px;
+    aspect-ratio: 1;
+  }
+  .detail .modalhead h2,
+  .drawer .modalhead h2 {
+    font-size: 20px;
+  }
+  .drawer .modalhead {
+    padding-block: 5px;
+  }
+  .detail .quickactions {
+    position: static;
+  }
+  .detail .detailgrid p {
+    margin: 8px 0;
+  }
+}
+@media (max-height: 700px) and (max-width: 530px) {
+  .detail {
+    max-height: 96dvh;
+  }
+  .detail > .modalbody {
+    padding-top: 8px;
+  }
+  .detail > .modalbody > .modalhead {
+    margin-bottom: 8px;
+  }
+  .detail .modalhead h2 {
+    font-size: 21px;
+  }
+  .detail .detailgrid .tile {
+    max-height: 19dvh;
+    margin-bottom: 10px;
+  }
+  .detail .detailgrid p {
+    font-size: 14px;
+    line-height: 1.45;
+    margin: 8px 0;
+  }
+  .detail .detailgrid ul {
+    gap: 5px;
+    margin: 8px 0;
+  }
+  .detail .price {
+    margin-top: 2px;
+  }
+  .quickactions {
+    padding-top: 8px;
   }
 }
