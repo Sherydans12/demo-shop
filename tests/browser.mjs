@@ -94,7 +94,7 @@ try {
   );
   await p.emulateMedia({ reducedMotion: 'reduce' });
   await shot('slide2');
-  for (const width of [320, 390, 540, 701, 820, 931, 1110, 1280, 1600]) {
+  for (const width of [320, 375, 390, 540, 700, 701, 820, 931, 1110, 1280, 1600]) {
     await p.setViewportSize({ width, height: 860 });
     const logosFit = await p.locator('.brands img').evaluateAll((imgs) =>
       imgs.every((img) => {
@@ -111,22 +111,56 @@ try {
       }),
     );
     assert.ok(logosFit, 'Logos en ' + width + 'px');
+    const heroHeight = await p.locator('.hero').evaluate((el) => el.offsetHeight);
     for (let i = 0; i < 4; i++) {
       await click('Siguiente');
-      const fits = await p.evaluate(() => {
+      const fits = await p.evaluate((height) => {
         const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+        const hero = box('.hero'),
+          title = box('.showing h1'),
+          offer = box('.showing .offer');
+        if (
+          document.documentElement.scrollWidth > innerWidth ||
+          title.top < hero.top ||
+          Math.round(hero.height) !== height
+        )
+          return false;
+        if (innerWidth > 700) return offer.bottom < box('.controls').top;
+        const photo = box('.showing .heroart img');
+        const copy = box('.showing .mobile-copy');
+        const price = box('.showing .campaign-price');
+        const action = box('.showing .offer button');
+        const track = box('.hero .track');
         return (
-          document.documentElement.scrollWidth <= innerWidth &&
-          box('.showing .offer').bottom <
-            box(innerWidth < 701 ? '.showing .heroart img' : '.controls').top &&
-          box('.showing h1').top >= box('.hero').top
+          photo.top < title.top &&
+          box('.showing .heroart').bottom <= title.top + 1 &&
+          title.bottom <= copy.top &&
+          copy.bottom <= offer.top &&
+          price.right < action.left &&
+          action.height >= 44 &&
+          offer.bottom <= track.top + 1 &&
+          track.bottom <= hero.bottom + 1
         );
-      });
+      }, heroHeight);
       assert.ok(fits, 'Banner ' + i + ' en ' + width + 'px');
     }
   }
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.evaluate(() => window.scrollTo(0, 0));
+  await shot('mobile-home');
+  const campaign = await p.locator('.showing .mobile-copy strong').textContent();
+  await click('Ver producto');
+  await p.getByRole('dialog', { name: campaign, exact: true }).waitFor();
+  await click('Cerrar');
+  await p.locator('.guide summary').first().click();
+  await p.locator('.guide details[open] p').waitFor();
+  await p.locator('.guide summary').first().click();
+  await click('Volver arriba');
+  await p.getByRole('button', { name: 'Para entrenar' }).click();
+  await p.getByRole('heading', { name: 'Deporte', exact: true }).waitFor();
+  await p.getByRole('link', { name: 'VYRA, inicio' }).first().click();
+  await button('Reproducir carrusel').waitFor();
   await p.setViewportSize({ width: 1366, height: 920 });
-  await click('Anterior');
   await p.keyboard.press('/');
   await p.getByRole('searchbox').waitFor();
   await p.keyboard.press('Escape');

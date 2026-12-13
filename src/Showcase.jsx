@@ -16,6 +16,7 @@ export function BrandLogo({ brand }) {
 const campaigns = [
   {
     key: 'xm5',
+    mobileCopy: (p) => 'Cancelación de ruido y hasta ' + p.hours + '\u00a0h de música.',
     headline: ['Tu música,', 'sin ruido'],
     copy: (p) => (
       <>
@@ -26,6 +27,7 @@ const campaigns = [
   },
   {
     key: 'pro',
+    mobileCopy: () => 'Cambia entre cancelación de ruido y modo Ambiente.',
     headline: ['A tu ritmo,', 'a tu aire'],
     copy: (p) => (
       <>
@@ -35,6 +37,7 @@ const campaigns = [
   },
   {
     key: 'j770',
+    mobileCopy: (p) => 'Graves potentes y hasta ' + p.hours + '\u00a0h sin cancelación de ruido.',
     headline: ['Siente los', 'graves'],
     copy: (p) => (
       <>
@@ -46,6 +49,7 @@ const campaigns = [
   },
   {
     key: 'mqtt3be',
+    mobileCopy: () => 'Audio sin pérdida por USB-C en equipos compatibles.',
     headline: ['Escucha', 'cada detalle'],
     copy: (p) => (
       <>
@@ -121,13 +125,16 @@ export function Hero({ products, open, blocked }) {
         touch.current = null;
       }}
     >
-      {slides.map(({ key, p, headline, copy, art }, i) => (
+      {slides.map(({ key, p, headline, copy, mobileCopy, art }, i) => (
         <div
           key={key}
           className={'campaign tone-' + key + (i === current ? ' showing' : '')}
           inert={i !== current}
           aria-hidden={i !== current}
         >
+          <div className="campaign-brand" aria-hidden="true">
+            <BrandLogo brand={p.brand} />
+          </div>
           <div className="heroart">
             <img
               src={art || p.image}
@@ -138,12 +145,14 @@ export function Hero({ products, open, blocked }) {
           <div className="wrap herowrap">
             <div className="herotext">
               <h1>
-                {headline[0]}
-                <br />
+                {headline[0]} <br />
                 {headline[1]}
                 <span>.</span>
               </h1>
-              <p>{copy(p)}</p>
+              <p className="campaign-copy">{copy(p)}</p>
+              <p className="mobile-copy">
+                <strong>{label(p)}</strong> · {mobileCopy(p)}
+              </p>
               <div className="offer">
                 <button
                   className="primary"
@@ -153,9 +162,14 @@ export function Hero({ products, open, blocked }) {
                   }}
                   onPointerLeave={() => read(false)}
                 >
-                  Ver {p.name} <ArrowUpRight size={19} />
+                  <span className="model-link">Ver {p.name}</span>
+                  <span className="product-link">Ver producto</span>
+                  <ArrowUpRight size={19} />
                 </button>
-                <strong>{money(p.price)}</strong>
+                <div className="campaign-price">
+                  <strong>{money(p.price)}</strong>
+                  {!!p.previous && <s>{money(p.previous)}</s>}
+                </div>
               </div>
             </div>
           </div>
@@ -245,7 +259,7 @@ export function StoreFooter({ browse, brands, show }) {
               </button>
             ))}
           </div>
-          <div>
+          <div className="footshopping">
             <h3>Tu compra</h3>
             <button onClick={() => browse()}>Todo el catálogo</button>
             <button onClick={() => show('favorites')}>Mis favoritos</button>
