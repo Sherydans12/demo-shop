@@ -6,8 +6,6 @@ import {
   ChevronDown,
   ArrowRight,
   Menu,
-  Plus,
-  Minus,
   Trash2,
   Check,
   Headphones,
@@ -16,27 +14,9 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import { request, Logo, money, normalize, IconButton, Modal, useSaved, categories } from './shared';
-import './shop.css';
-import { Grid, HomeMore, ProductPage, pathFor, Price, label, duration } from './Catalog';
+import { Qty, Buy, Grid, HomeMore, ProductPage, pathFor, Price, label, duration } from './Catalog';
 
 import { Hero, BrandStrip, BrandLogo, StoreFooter } from './Showcase';
-function Qty({ qty, set, max }) {
-  return (
-    <div className="qty">
-      <IconButton label="Restar unidad" onClick={() => set(qty - 1)} disabled={qty <= 1}>
-        <Minus />
-      </IconButton>
-      <b>{qty}</b>
-      <IconButton
-        label="Sumar unidad"
-        onClick={() => set(qty + 1)}
-        disabled={qty >= Math.min(max, 99)}
-      >
-        <Plus />
-      </IconButton>
-    </div>
-  );
-}
 function Help() {
   return (
     <>
@@ -222,28 +202,14 @@ export default function Shop() {
   const brands = [...new Set(all.map((p) => p.brand))].sort();
   const grid = { open, heart, cart, add };
   const buy = (product) => (
-    <div className="buy">
-      {Math.min(99, product.stock) > (cart[product.id] || 0) ? (
-        <>
-          <Qty
-            qty={amount}
-            set={count}
-            max={Math.min(99, product.stock) - (cart[product.id] || 0)}
-          />
-          <button
-            className="primary"
-            disabled={amount + (cart[product.id] || 0) > Math.min(99, product.stock)}
-            onClick={() => add(product, amount)}
-          >
-            Agregar a la bolsa <ShoppingBag size={18} />
-          </button>
-        </>
-      ) : (
-        <button className="primary" disabled={!product.stock} onClick={() => show('bag')}>
-          {product.stock ? 'Ver bolsa' : 'Sin stock'}
-        </button>
-      )}
-    </div>
+    <Buy
+      product={product}
+      amount={amount}
+      count={count}
+      inCart={cart[product.id] || 0}
+      add={add}
+      showBag={() => show('bag')}
+    />
   );
   const featured = all.filter((p) => p.featured);
   const match = (p) =>

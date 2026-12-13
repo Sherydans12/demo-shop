@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, mkdirSync } from 'node:fs';
+import { mkdtempSync, rmSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 
@@ -125,6 +125,37 @@ try {
   let state = await data();
   assert.equal(state.orders[0].total, 459980);
   assert.equal(state.products[0].stock, 3);
+
+  await p.getByLabel('Filtrar por marca').selectOption('Sony');
+  await p.getByRole('button', { name: /^Stock bajo/ }).click();
+  await p.getByRole('searchbox').fill('xm5');
+  assert.equal(await p.locator('.itemrow').count(), 1);
+  const downloading = p.waitForEvent('download');
+  await click('Exportar CSV');
+  const csv = readFileSync(await (await downloading).path(), 'utf8');
+  assert.equal(csv.split('\r\n').length, 2);
+  assert.ok(csv.includes('WH-1000XM5'));
+  await click('Cambiar precio de WH-1000XM5');
+  await p.getByLabel('Precio CLP', { exact: true }).fill('300000');
+  assert.ok(await button('Guardar producto').isDisabled());
+  await p.getByLabel('Precio CLP', { exact: true }).fill('149995');
+  assert.equal(await p.locator('.editor .tag').textContent(), '-50%');
+  await click('Restar una unidad');
+  assert.equal(await p.locator('.changes .changed').count(), 2);
+  await shot('admin-quick');
+  await click('Guardar producto');
+  await p.getByRole('dialog').waitFor({ state: 'hidden' });
+  assert.equal((await data()).products[0].stock, 2);
+  await click('Cambiar stock de WH-1000XM5');
+  await click('Sumar una unidad');
+  await p.getByLabel('Precio CLP', { exact: true }).fill('229990');
+  await click('Guardar producto');
+  await p.getByRole('dialog').waitFor({ state: 'hidden' });
+  await click('Portada');
+  assert.equal(await p.locator('.campaign').count(), 4);
+  await click('Quitar de destacados WH-1000XM5');
+  await click('Destacar WH-1000XM5');
+  await button('Quitar de destacados WH-1000XM5').waitFor();
   await click('Pedidos');
   await click('Preparar');
   await p.getByText('Preparando', { exact: true }).filter({ visible: true }).first().waitFor();
@@ -133,6 +164,23 @@ try {
   await p.locator('.status.Cancelado').waitFor();
   assert.equal((await data()).products[0].stock, 5);
   await click('Productos');
+  await click('Editar WH-1000XM5');
+
+  await shot('admin-edit');
+  await p.getByLabel('Modelo', { exact: true }).fill('Modelo en borrador');
+  await p.getByLabel('Unidades').fill('0');
+  assert.equal(await p.locator('.editor .tag').textContent(), 'Agotado');
+  await click('Usar foto 2 como portada');
+  await p.getByText(/se quitará el banner/).waitFor();
+  await p.locator('.editor .shoppreview .secondary').click();
+  assert.equal(await p.locator('.sampledetail h1').textContent(), 'Modelo en borrador');
+  assert.ok((await p.locator('.frame img').getAttribute('src')).endsWith('xm5-2.webp'));
+  await click('Foto siguiente');
+  await p.keyboard.press('Escape');
+  await click('Cancelar');
+  await click('Descartar');
+  assert.equal(await p.evaluate(() => document.body.style.overflow), '');
+  assert.equal((await data()).products[0].name, 'WH-1000XM5');
   await click('Editar WH-1000XM5');
   await p.getByLabel('Unidades').fill('2');
   await click('Guardar producto');
@@ -164,6 +212,23 @@ try {
   assert.ok((await p.request.get(host + added.gallery[0])).ok());
   await p.setViewportSize({ width: 390, height: 844 });
   await shot('admin-mobile');
+  await p.locator('.itemrow .inspect').first().click();
+  await p.locator('.mobilecard .shoppreview .secondary').click();
+  await p.locator('.sampledetail .frame img').waitFor();
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Escape');
+  await click('Editar WH-1000XM5');
+  await p.locator('.mobilepreview').click();
+  await p
+    .locator('.editor .location')
+    .getByText(/Oculto/)
+    .waitFor();
+  await p.keyboard.press('Escape');
+  for (const width of [320, 390, 600, 720, 820, 1024, 1050, 1280]) {
+    await p.setViewportSize({ width, height: 844 });
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
+  }
+  await p.setViewportSize({ width: 390, height: 844 });
   await click('Cerrar sesión');
   await button('Ingresar').waitFor();
   assert.equal((await p.request.get(host + '/api/admin')).status(), 401);
@@ -184,7 +249,7 @@ try {
   }
   assert.deepEqual(errors, []);
   console.log(
-    'OK · compra, favoritos, pedidos, stock, edición, alta con imagen, sesión, navegación móvil y anchos de 320 a 1536 px',
+    'OK · compra, favoritos, pedidos, stock, CSV, portada, vista previa, edición, alta con imagen, sesión, navegación móvil y anchos de 320 a 1536 px',
   );
 } finally {
   await browser?.close();

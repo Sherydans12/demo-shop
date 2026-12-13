@@ -1,7 +1,15 @@
 import React, { useRef, useState } from 'react';
-import { ArrowRight, ArrowUpRight, ArrowLeft, ChevronRight, Maximize2, Plus } from 'lucide-react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  ArrowLeft,
+  ChevronRight,
+  Maximize2,
+  Plus,
+  Minus,
+  ShoppingBag,
+} from 'lucide-react';
 import { money, IconButton, Modal, normalize } from './shared';
-import './catalog.css';
 
 export const label = (p) => p.brand + ' ' + p.name;
 export const pathFor = (p) =>
@@ -12,6 +20,47 @@ export const pathFor = (p) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/-$/, '');
 export const duration = (p) => 'Hasta ' + p.hours.toLocaleString('es-CL') + ' h ' + p.batteryNote;
+export function Qty({ qty, set, max }) {
+  return (
+    <div className="qty">
+      <IconButton label="Restar unidad" onClick={() => set(qty - 1)} disabled={qty <= 1}>
+        <Minus />
+      </IconButton>
+      <b>{qty}</b>
+      <IconButton
+        label="Sumar unidad"
+        onClick={() => set(qty + 1)}
+        disabled={qty >= Math.min(max, 99)}
+      >
+        <Plus />
+      </IconButton>
+    </div>
+  );
+}
+
+export function Buy({ product, amount = 1, count, inCart = 0, add, showBag, preview = false }) {
+  const remaining = Math.min(99, product.stock) - inCart;
+  return (
+    <div className="buy" inert={preview}>
+      {remaining > 0 ? (
+        <>
+          <Qty qty={amount} set={count} max={remaining} />
+          <button
+            className="primary"
+            disabled={amount > remaining}
+            onClick={() => add(product, amount)}
+          >
+            Agregar a la bolsa <ShoppingBag size={18} />
+          </button>
+        </>
+      ) : (
+        <button className="primary" disabled={!product.stock} onClick={showBag}>
+          {product.stock ? 'Ver bolsa' : 'Sin stock'}
+        </button>
+      )}
+    </div>
+  );
+}
 export function Price({ p }) {
   return (
     <div className="price">
@@ -241,7 +290,7 @@ function Gallery({ p }) {
     </div>
   );
 }
-export function ProductPage({ p, all, browse, grid, buy, back }) {
+export function ProductPage({ p, all, browse, grid, buy, back, preview = false }) {
   if (!p)
     return (
       <div className="wrap empty">
@@ -260,22 +309,28 @@ export function ProductPage({ p, all, browse, grid, buy, back }) {
   }
   return (
     <div className="wrap productpage">
-      <div className="crumb">
-        <button onClick={back}>
-          <ArrowLeft size={16} /> Volver
-        </button>
-        <ChevronRight />
-        <button onClick={() => browse(p.category)}>{p.category}</button>
-        <ChevronRight />
-        <span>{p.name}</span>
-      </div>
+      {!preview && (
+        <div className="crumb">
+          <button onClick={back}>
+            <ArrowLeft size={16} /> Volver
+          </button>
+          <ChevronRight />
+          <button onClick={() => browse(p.category)}>{p.category}</button>
+          <ChevronRight />
+          <span>{p.name}</span>
+        </div>
+      )}
       <div className="producthero">
         <Gallery p={p} />
         <section className="info">
           <div className="spread">
-            <button className="link" onClick={() => browse('Todos', p.brand)}>
-              {p.brand} <ArrowUpRight size={16} />
-            </button>
+            {preview ? (
+              <span className="link">{p.brand}</span>
+            ) : (
+              <button className="link" onClick={() => browse('Todos', p.brand)}>
+                {p.brand} <ArrowUpRight size={16} />
+              </button>
+            )}
             {grid.heart(p)}
           </div>
           <h1>{p.name}</h1>

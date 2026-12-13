@@ -2,7 +2,6 @@ import React, { useRef, useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, ArrowUp, Play, Pause, MapPin } from 'lucide-react';
 import { IconButton, Logo, money, categories } from './shared';
 import { label } from './Catalog';
-import './showcase.css';
 
 const marks = { Apple: 'apple', Sony: 'sony', Beats: 'beats', JBL: 'jbl' };
 export function BrandLogo({ brand }) {
@@ -55,10 +54,13 @@ const campaigns = [
     ),
   },
 ];
-export function Hero({ products, open, blocked }) {
-  const slides = campaigns
+export function campaignsFor(products) {
+  return campaigns
     .map((c) => ({ ...c, p: products.find((p) => p.image === '/audio/' + c.key + '-1.webp') }))
     .filter((c) => c.p);
+}
+export function Hero({ products, open, blocked }) {
+  const slides = campaignsFor(products);
   const [index, select] = useState(0);
   const [autoplay, play] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [visible, see] = useState(!document.hidden);

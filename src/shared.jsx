@@ -73,15 +73,18 @@ export function IconButton({ label, children, className = '', ...props }) {
     </button>
   );
 }
+let modalCount = 0,
+  originalOverflow = '';
 export function Modal({ title, onClose, children, kind = '' }) {
   const dialog = useRef();
   useEffect(() => {
     const el = dialog.current;
     el.showModal();
+    if (modalCount++ === 0) originalOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       el.close();
-      document.body.style.overflow = '';
+      if (--modalCount === 0) document.body.style.overflow = originalOverflow;
     };
   }, []);
   return (
@@ -90,6 +93,7 @@ export function Modal({ title, onClose, children, kind = '' }) {
       className={kind}
       aria-label={title}
       onCancel={(e) => {
+        e.stopPropagation();
         e.preventDefault();
         onClose();
       }}
