@@ -4,18 +4,26 @@ import { catalog } from './seed.js';
 
 const label = z.string().trim().min(1).max(60);
 const cost = z.int().min(0).max(99999999);
+const photo = z
+  .string()
+  .regex(/^\/(photos\/[1-8]|audio\/[a-z0-9]+-[1-6]|uploads\/[a-f0-9-]{36})\.webp$/);
 export const productSchema = z
   .object({
+    brand: label,
     name: label,
+    usage: z.enum(['Trabajo', 'Música', 'Deporte']),
+    batteryNote: label,
+    extras: z.string().trim().max(180),
     category: z.enum(['Over-ear', 'On-ear', 'In-ear', 'Deportivos']),
     color: label,
     price: cost.min(1),
     previous: cost,
     stock: z.int().min(0).max(9999),
-    hours: z.int().min(1).max(500),
+    hours: z.number().min(0.5).max(500),
     feature: label,
     description: z.string().trim().min(1).max(700),
-    image: z.string().regex(/^\/(photos\/[1-8]|uploads\/[a-f0-9-]{36})\.webp$/),
+    image: photo,
+    gallery: z.array(photo).max(5),
     active: z.boolean(),
     featured: z.boolean().optional(),
     isNew: z.boolean().optional(),
@@ -60,7 +68,42 @@ export function openShop(file) {
     Number(
       db.prepare('INSERT INTO products(data) VALUES (?)').run(JSON.stringify(p)).lastInsertRowid,
     );
-  if (!db.prepare('SELECT 1 FROM products LIMIT 1').get()) transaction(() => catalog.forEach(add));
+  // Preserve old IDs for cancellations. Never repurpose a buyer's saved item.
+  transaction(() => {
+    if (db.prepare('PRAGMA user_version').get().user_version >= 2) return;
+    const original = [
+      'H1 Pro',
+      'Air Mini',
+      'Studio Max',
+      'Move Fit',
+      'H1 Air',
+      'Air Pro',
+      'Move Lite',
+      'Loop',
+    ];
+    for (const row of db.prepare('SELECT id,data FROM products').all()) {
+      const p = JSON.parse(row.data);
+      if (p.brand) continue;
+      if (original[row.id - 1] === p.name && p.image === '/photos/' + row.id + '.webp') {
+        p.active = false;
+        p.archived = true;
+      } else {
+        Object.assign(p, {
+          brand: 'Sin marca',
+          usage: 'Música',
+          batteryNote: 'por carga',
+          extras: '',
+          gallery: [],
+        });
+      }
+      db.prepare('UPDATE products SET data=?,version=version+1 WHERE id=?').run(
+        JSON.stringify(p),
+        row.id,
+      );
+    }
+    catalog.forEach(add);
+    db.exec('PRAGMA user_version=2');
+  });
   const rowProduct = (row) =>
     row && {
       id: row.id,
@@ -88,7 +131,7 @@ export function openShop(file) {
           throw new Error('El precio o el stock cambió. Revisa tu bolsa.');
         total += qty * p.price;
         update({ ...p, stock: p.stock - qty });
-        return { id, qty, price, name: p.name, color: p.color };
+        return { id, qty, price, name: p.brand + ' ' + p.name, color: p.color };
       });
       const { lastInsertRowid } = db
         .prepare(
@@ -117,7 +160,12 @@ export function openShop(file) {
     update,
     checkout,
     changeStatus,
-    products: () => db.prepare('SELECT * FROM products ORDER BY id').all().map(rowProduct),
+    products: () =>
+      db
+        .prepare('SELECT * FROM products ORDER BY id')
+        .all()
+        .map(rowProduct)
+        .filter((p) => !p.archived),
     orders: () =>
       db
         .prepare('SELECT id,alias,created,items,total,status FROM orders ORDER BY id DESC')

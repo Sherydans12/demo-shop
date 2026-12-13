@@ -8,12 +8,19 @@ import {
   Check,
   Eye,
   EyeOff,
+  Trash2,
+  Star,
   LockKeyhole,
 } from 'lucide-react';
 import { Logo, IconButton, Modal, request, money, normalize, categories } from './shared';
 import './admin.css';
 
 const blank = {
+  brand: '',
+  usage: 'Música',
+  batteryNote: 'por carga',
+  extras: '',
+  gallery: [],
   name: '',
   category: 'Over-ear',
   color: '',
@@ -31,14 +38,25 @@ const blank = {
 
 function Editor({ initial, close, save, busy, error }) {
   const [p, set] = useState(initial),
-    [file, pick] = useState(null),
-    [preview, view] = useState('');
+    [photos, arrange] = useState(() => [initial.image, ...initial.gallery].filter(Boolean));
+  const [problem, report] = useState('');
+  const [previews, view] = useState([]);
   useEffect(() => {
-    if (!file) return;
-    const url = URL.createObjectURL(file);
-    view(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
+    const urls = photos.map((photo) =>
+      typeof photo === 'string' ? photo : URL.createObjectURL(photo),
+    );
+    view(urls);
+    return () => urls.filter((u) => u.startsWith('blob:')).forEach((u) => URL.revokeObjectURL(u));
+  }, [photos]);
+  function attach(e) {
+    const files = Array.from(e.target.files);
+    e.target.value = '';
+    if (files.length + photos.length > 6) return report('Elige hasta seis fotos en total.');
+    if (files.some((f) => f.size > 5242880))
+      return report('Cada foto debe pesar como máximo 5 MB.');
+    report('');
+    arrange([...photos, ...files]);
+  }
   const input = (k) => ({
     required: true,
     value: p[k],
@@ -49,16 +67,29 @@ function Editor({ initial, close, save, busy, error }) {
       <form
         onSubmit={(e) => {
           e.preventDefault();
+          if (!photos.length) return;
           save(
             { ...p, stock: +p.stock, hours: +p.hours, price: +p.price, previous: +p.previous },
-            file,
+            photos,
           );
         }}
       >
         <div className="fields">
           <label>
+            Marca
+            <input {...input('brand')} maxLength={60} placeholder="Ej. Sony" />
+          </label>
+          <label>
+            Uso recomendado
+            <select {...input('usage')}>
+              {['Música', 'Trabajo', 'Deporte'].map((t) => (
+                <option key={t}>{t}</option>
+              ))}
+            </select>
+          </label>
+          <label>
             Modelo
-            <input {...input('name')} maxLength={60} placeholder="Ej. H2" />
+            <input {...input('name')} maxLength={60} placeholder="Ej. WH-1000XM5" />
           </label>
           <label>
             Formato
@@ -74,7 +105,7 @@ function Editor({ initial, close, save, busy, error }) {
           </label>
           <label>
             Batería en horas
-            <input {...input('hours')} type="number" min="1" max="500" />
+            <input {...input('hours')} type="number" min="0.5" step="0.5" max="500" />
           </label>
           <label>
             Precio CLP
@@ -99,23 +130,61 @@ function Editor({ initial, close, save, busy, error }) {
             Función principal
             <input {...input('feature')} maxLength={60} placeholder="Ej. Modo ambiente" />
           </label>
+          <label>
+            Condición de batería
+            <input {...input('batteryNote')} maxLength={60} />
+          </label>
+          <label>
+            Más detalles
+            <input {...input('extras')} required={false} maxLength={180} />
+          </label>
         </div>
         <label>
           Descripción
           <textarea {...input('description')} maxLength={700} rows="3" />
         </label>
-        <div className="spread">
-          {(preview || p.image) && <img src={preview || p.image} alt="Vista previa" />}
-          <label className="grow">
-            Foto · JPG, PNG o WebP hasta 5 MB
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              required={!p.image}
-              onChange={(e) => pick(e.target.files[0])}
-            />
-          </label>
+        <label>
+          Fotos ({photos.length}/6) · JPG, PNG o WebP de hasta 5 MB
+          <input
+            type="file"
+            multiple
+            disabled={busy || photos.length === 6}
+            accept="image/jpeg,image/png,image/webp"
+            onChange={attach}
+          />
+        </label>
+        <div className="editphotos">
+          {previews.map((url, i) => (
+            <div key={i}>
+              <img src={url} alt={'Foto ' + (i + 1)} />
+              <div className="spread">
+                <IconButton
+                  label={i === 0 ? 'Portada' : 'Usar foto ' + (i + 1) + ' como portada'}
+                  disabled={!i || busy}
+                  onClick={() => arrange([photos[i], ...photos.filter((_, n) => n !== i)])}
+                >
+                  <Star fill={i === 0 ? 'currentColor' : 'none'} />
+                </IconButton>
+                <IconButton
+                  label={'Quitar foto ' + (i + 1)}
+                  disabled={busy}
+                  onClick={() => {
+                    report('');
+                    arrange(photos.filter((_, n) => n !== i));
+                  }}
+                >
+                  <Trash2 />
+                </IconButton>
+              </div>
+            </div>
+          ))}
         </div>
+        {problem && (
+          <p role="alert" className="error">
+            {problem}
+          </p>
+        )}
+        {!photos.length && <small>Agrega una imagen de portada para guardar.</small>}
         <div className="flags">
           <label className="checkbox">
             <input
@@ -151,7 +220,7 @@ function Editor({ initial, close, save, busy, error }) {
           <button type="button" className="link" onClick={close} disabled={busy}>
             Cancelar
           </button>
-          <button className="primary" disabled={busy}>
+          <button className="primary" disabled={busy || !photos.length}>
             <Check size={18} />
             {busy ? 'Guardando…' : 'Guardar producto'}
           </button>
@@ -231,11 +300,16 @@ export default function Admin() {
       wait(false);
     }
   }
-  function save(p, file) {
+  function save(p, photos) {
     run(async () => {
-      if (file) {
-        if (file.size > 5242880) throw Error('La foto supera los 5 MB.');
-        p.image = (await request('admin/image', file)).image;
+      if (photos) {
+        const paths = [];
+        for (const photo of photos)
+          paths.push(
+            typeof photo === 'string' ? photo : (await request('admin/image', photo)).image,
+          );
+        p.image = paths[0];
+        p.gallery = paths.slice(1);
       }
       await request('admin/products', p);
     });
@@ -269,7 +343,7 @@ export default function Admin() {
   const results = inventory
     ? products.filter(
         (p) =>
-          normalize([p.name, p.color, p.category].join(' ')).includes(normalize(q)) &&
+          normalize([p.brand, p.name, p.color, p.category].join(' ')).includes(normalize(q)) &&
           (filter === 'Todos' ||
             (filter === 'Stock bajo' ? low(p) : filter === 'Ocultos' ? !p.active : p.active)),
       )
@@ -372,7 +446,9 @@ export default function Admin() {
             type="search"
             aria-label="Buscar"
             value={q}
-            placeholder={inventory ? 'Buscar modelo, color o formato' : 'Buscar número o alias'}
+            placeholder={
+              inventory ? 'Buscar marca, modelo, color o formato' : 'Buscar número o alias'
+            }
             onChange={(e) => search(e.target.value)}
           />
           <select aria-label="Filtrar" value={filter} onChange={(e) => select(e.target.value)}>
@@ -395,7 +471,9 @@ export default function Admin() {
               <div className="stockrow" key={p.id}>
                 <img src={p.image} alt="" />
                 <div className="productname">
-                  <b>{p.name}</b>
+                  <b>
+                    {p.brand} {p.name}
+                  </b>
                   <small>
                     {p.category} · {p.color}
                   </small>

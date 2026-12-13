@@ -123,14 +123,16 @@ app.post(
 app.post('/api/admin/products', (req, res) => {
   const data = productSchema.safeParse(req.body);
   if (!data.success)
-    return res
-      .status(400)
-      .json({
-        error: 'Revisa los campos. El precio anterior debe ser mayor que el actual o cero.',
-      });
+    return res.status(400).json({
+      error: 'Revisa los campos. El precio anterior debe ser mayor que el actual o cero.',
+    });
   const { id, version } = req.body,
     p = data.data;
-  if (!existsSync(p.image.startsWith('/uploads/') ? join(dir, p.image) : join('dist', p.image)))
+  if (
+    ![p.image, ...p.gallery].every((path) =>
+      existsSync(join(path.startsWith('/uploads/') ? dir : 'dist', path)),
+    )
+  )
     return res.status(400).json({ error: 'Falta la foto del producto.' });
   if (id === undefined) return res.json({ id: shop.add(p) });
   if (!Number.isSafeInteger(id) || !Number.isSafeInteger(version)) return res.sendStatus(400);
@@ -152,16 +154,16 @@ app.patch('/api/admin/orders/:id', (req, res) => {
 app.use('/api', (_, res) => res.status(404).json({ error: 'Ruta inválida.' }));
 app.use('/uploads', express.static(join(dir, 'uploads'), { index: false }));
 app.use(express.static('dist'));
-app.get('/admin', (_, res) => res.sendFile(resolve('dist/index.html')));
+app.get(['/admin', '/producto/:id/:slug', '/producto/:id'], (_, res) =>
+  res.sendFile(resolve('dist/index.html')),
+);
 app.use((err, req, res, next) => {
-  res
-    .status(err.status || 500)
-    .json({
-      error:
-        err.status === 413
-          ? 'Archivo demasiado grande. Máximo 5 MB.'
-          : 'No fue posible procesar la solicitud.',
-    });
+  res.status(err.status || 500).json({
+    error:
+      err.status === 413
+        ? 'Archivo demasiado grande. Máximo 5 MB.'
+        : 'No fue posible procesar la solicitud.',
+  });
 });
 const port = Number(process.env.PORT || 3000);
 app.listen(port, process.env.HOST || '127.0.0.1', () => console.log('VYRA en puerto ' + port));

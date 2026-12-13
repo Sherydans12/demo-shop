@@ -1,6 +1,6 @@
 # VYRA
 
-Demo de una tienda chilena de audífonos premium. Los ocho productos, sus prestaciones, los precios en CLP y la marca son ficticios. Los pedidos se registran con un alias de prueba, descuentan stock y no generan pagos, correos ni despachos.
+VYRA es una tienda chilena ficticia de audífonos premium. El catálogo presenta 16 modelos de Apple, Beats, JBL y Sony con precios en CLP e inventario simulados. Los pedidos se registran con un alias de prueba, descuentan stock y no generan pagos, correos ni despachos.
 
 ## Probar en local
 
@@ -16,13 +16,15 @@ El comando de generación protege un archivo existente de sobrescritura. Si ya e
 
 ## Qué probar
 
-1. Busca un modelo, filtra por formato, revisa las ofertas o guarda un favorito. La bolsa y los favoritos se guardan en el navegador.
+1. Busca una marca o modelo, filtra por formato, revisa las ofertas o guarda un favorito. Abre la vista rápida y entra en **Ver detalles** para compartir la ficha, ampliar fotos y comparar productos relacionados. La bolsa y los favoritos se guardan en el navegador.
 2. Agrega dos unidades y confirma con un alias ficticio. El servidor verifica la disponibilidad y los precios al confirmar.
 3. Entra a `/admin` con la contraseña. Si el panel ya estaba abierto, usa el botón de actualización. Busca el pedido, pásalo a preparación y cancélalo para comprobar la devolución al inventario. Un pedido entregado o cancelado ya está cerrado.
-4. Crea o edita productos. Para una oferta indica un precio anterior mayor que el actual. Usa cero para quitar el descuento. Puedes subir una imagen de hasta 5 MB en JPG, PNG o WebP.
+4. Crea o edita productos. Para una oferta indica un precio anterior mayor que el actual. Usa cero para quitar el descuento. Puedes elegir la marca y el uso recomendado, añadir hasta seis fotografías JPG, PNG o WebP de 5 MB cada una y marcar la portada con la estrella.
 5. Marca los modelos que quieras destacar o etiquetar como nuevos. El icono del ojo oculta productos y conserva su historial. El filtro de stock bajo incluye productos visibles con tres unidades o menos.
 
-La campaña fotográfica del carrusel está ligada a los tres primeros modelos. Si se ocultan, se reemplaza su foto o se alarga demasiado el texto para la portada, salen del carrusel. El resto del catálogo sigue disponible.
+El carrusel utiliza las portadas originales de Sony WH-1000XM5, Apple AirPods Pro 3 y Beats Studio Pro. Si cambias su portada u ocultas el modelo, se retira la diapositiva. La sección de destacados se gestiona por separado.
+
+Al abrir una base anterior a la versión multimarca, la tienda archiva los ocho modelos de ejemplo que conservan nombre y foto originales. Los pedidos y las referencias originales se mantienen para permitir cancelaciones. Los productos personalizados siguen disponibles para completar su marca desde el panel. La migración se ejecuta una única vez.
 
 ## Despliegue previsto en Coolify
 
@@ -55,4 +57,4 @@ La prueba de navegador usa Chrome instalado y un servidor aislado en el puerto 3
 
 ## Implementación
 
-React y Vite para la interfaz, Express y SQLite para el servidor. El inventario y los cambios de estado usan transacciones. Las fotos se sirven localmente desde [public/photos](public/photos) y las instrucciones de generación se conservan en [fotografía](docs/fotografia.md).
+React y Vite para la interfaz, Express y SQLite para el servidor. El inventario y los cambios de estado usan transacciones. Las fotos del catálogo se sirven localmente desde [public/audio](public/audio). Consulta [las fuentes fotográficas](docs/catalogo.md) antes de publicar y reemplaza las imágenes que no cuenten con autorización de uso.

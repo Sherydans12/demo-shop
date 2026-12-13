@@ -20,17 +20,15 @@ import {
 } from 'lucide-react';
 import { request, Logo, money, normalize, IconButton, Modal, useSaved, categories } from './shared';
 import './shop.css';
+import { Grid, HomeMore, ProductPage, pathFor, Price, label, duration } from './Catalog';
 
 function Hero({ products, open }) {
   const [index, setIndex] = useState(0);
   const touch = useRef();
-  const slides = products.filter(
-    (p) =>
-      p.name.length < 18 &&
-      p.feature.length < 36 &&
-      p.id <= 3 &&
-      p.image === '/photos/' + p.id + '.webp',
-  );
+  const order = ['xm5', 'pro', 'mqtt3be'];
+  const slides = order
+    .map((k) => products.find((p) => p.image === '/audio/' + k + '-1.webp'))
+    .filter(Boolean);
   if (!slides.length) return null;
   const current = index % slides.length,
     p = slides[current];
@@ -40,25 +38,21 @@ function Hero({ products, open }) {
     ['Tu ritmo,', 'sin cables'],
     ['Escucha', 'cada detalle'],
   ];
-  const [first, last] = headlines[p.id - 1];
+  const slide = order.indexOf(p.image.split('/').at(-1).split('-')[0]);
+  const [first, last] = headlines[slide];
   return (
     <section
       aria-label="Productos destacados"
-      className={'hero slide' + p.id}
+      className={'hero slide' + (slide + 1)}
       onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
       onTouchEnd={(e) => {
         const d = touch.current - e.changedTouches[0].clientX;
         if (Math.abs(d) > 60) step(Math.sign(d));
       }}
     >
-      <picture key={p.id} className="subject">
-        <source media="(max-width: 700px)" srcSet={'/photos/mobile-' + p.id + '.webp'} />
-        <img
-          src={'/photos/hero-' + p.id + '.webp'}
-          alt={'VYRA ' + p.name + ' en ' + p.color}
-          fetchPriority="high"
-        />
-      </picture>
+      <div className="heroart" key={p.id}>
+        <img src={p.image} alt={label(p) + ' en ' + p.color} fetchPriority="high" />
+      </div>
       <div className="wrap herowrap">
         <div key={p.id} className="herotext" aria-live="polite">
           <h1>
@@ -68,7 +62,7 @@ function Hero({ products, open }) {
             <span>.</span>
           </h1>
           <p>
-            <strong>VYRA {p.name}</strong> con {p.feature.toLocaleLowerCase('es')} y hasta {p.hours}{' '}
+            <strong>{label(p)}</strong> con {p.feature.toLocaleLowerCase('es')} y hasta {p.hours}{' '}
             horas de batería.
           </p>
           <button className="primary" onClick={() => open(p)}>
@@ -101,13 +95,6 @@ function Hero({ products, open }) {
     </section>
   );
 }
-function Price({ p }) {
-  return (
-    <div className="price">
-      {money(p.price)} {!!p.previous && <s>{money(p.previous)}</s>}
-    </div>
-  );
-}
 function Qty({ qty, set, max }) {
   return (
     <div className="qty">
@@ -129,8 +116,8 @@ function Help() {
   return (
     <>
       <p>
-        VYRA es una marca ficticia de audífonos para la música, el trabajo y el deporte. Este sitio
-        permite probar una compra completa sin realizar pagos.
+        VYRA es una tienda multimarca de audífonos para música, trabajo y deporte. Esta tienda de
+        demostración permite probar una compra completa sin realizar pagos.
       </p>
       {[
         [
@@ -155,6 +142,9 @@ function Help() {
   );
 }
 export default function Shop() {
+  const readRoute = () => Number(location.pathname.match(/^\/producto\/(\d+)/)?.[1]) || 0;
+  const [route, go] = useState(readRoute),
+    [brand, setBrand] = useState('');
   const [products, setProducts] = useState(null),
     [error, setError] = useState(''),
     [panel, show] = useState(''),
@@ -168,6 +158,7 @@ export default function Shop() {
     [amount, count] = useState(1),
     [busy, wait] = useState(false),
     [receipt, confirm] = useState(null);
+  const [more, expand] = useState(false);
   const [notice, warn] = useState('');
   const list = useRef(),
     nav = useRef(),
@@ -196,6 +187,39 @@ export default function Shop() {
   }, []);
   const all = products || [],
     product = all.find((p) => p.id === selected);
+  const current = all.find((p) => p.id === route);
+  useEffect(() => {
+    document.title = current ? label(current) + ' | VYRA' : 'VYRA — Audífonos inalámbricos';
+  }, [current]);
+  useEffect(() => {
+    function pop() {
+      show('');
+      const state = history.state || {};
+      choose(state.filter || '');
+      setBrand(state.brand || '');
+      order(state.sort || 'default');
+      expand(!!state.more);
+      go(readRoute());
+      requestAnimationFrame(() => window.scrollTo(0, state.scrollTop || 0));
+      count(1);
+      toggle(false);
+    }
+    window.addEventListener('popstate', pop);
+    return () => window.removeEventListener('popstate', pop);
+  }, []);
+  function details(e, p) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    show('');
+    warn('');
+    history.replaceState(
+      { ...history.state, scrollTop: window.scrollY, filter, brand, sort, more },
+      '',
+    );
+    history.pushState({ fromShop: true }, '', pathFor(p));
+    go(p.id);
+    window.scrollTo(0, 0);
+  }
   const open = (p) => {
     select(p.id);
     count(1);
@@ -203,6 +227,7 @@ export default function Shop() {
   };
   const close = () => {
     if (!busy) {
+      count(1);
       show('');
       warn('');
     }
@@ -218,6 +243,7 @@ export default function Shop() {
   };
   const add = (p, n = 1) => {
     setQty(p, Math.min(99, (cart[p.id] || 0) + n));
+    count(1);
     show('bag');
   };
   const like = (p) =>
@@ -232,26 +258,62 @@ export default function Shop() {
       <Heart />
     </IconButton>
   );
-  const browse = (type = 'Todos') => {
+  const browse = (type = 'Todos', maker = '') => {
+    if (route) {
+      history.pushState({}, '', '/');
+      go(0);
+    }
+    setBrand(maker);
     toggle(false);
     close();
     choose(type);
     order('default');
     search('');
     requestAnimationFrame(() =>
-      list.current?.scrollIntoView({
-        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-      }),
+      type
+        ? window.scrollTo({ top: 0 })
+        : list.current?.scrollIntoView({
+            behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+          }),
     );
   };
+  const brands = [...new Set(all.map((p) => p.brand))].sort();
+  const grid = { open, heart, cart, add };
+  const buy = (product) => (
+    <div className="buy">
+      {Math.min(99, product.stock) > (cart[product.id] || 0) ? (
+        <>
+          <Qty
+            qty={amount}
+            set={count}
+            max={Math.min(99, product.stock) - (cart[product.id] || 0)}
+          />
+          <button
+            className="primary"
+            disabled={amount + (cart[product.id] || 0) > Math.min(99, product.stock)}
+            onClick={() => add(product, amount)}
+          >
+            Agregar a la bolsa <ShoppingBag size={18} />
+          </button>
+        </>
+      ) : (
+        <button className="primary" disabled={!product.stock} onClick={() => show('bag')}>
+          {product.stock ? 'Ver bolsa' : 'Sin stock'}
+        </button>
+      )}
+    </div>
+  );
   const featured = all.filter((p) => p.featured);
   const match = (p) =>
-    normalize(['Vyra', p.name, p.category, p.color, p.feature].join(' ')).includes(
+    normalize([label(p), p.usage, p.category, p.color, p.feature].join(' ')).includes(
       normalize(query),
     );
   let shown = all.filter(
     (p) =>
-      !filter || filter === 'Todos' || (filter === 'Ofertas' ? p.previous : p.category === filter),
+      (!brand || p.brand === brand) &&
+      (!filter ||
+        filter === 'Todos' ||
+        (filter === 'Ofertas' ? p.previous : p.category === filter || p.usage === filter)),
   );
   if (!filter && featured.length) shown = featured;
   if (sort === 'low') shown.sort((a, b) => a.price - b.price);
@@ -295,7 +357,8 @@ export default function Shop() {
   }
   const titles = {
     menu: 'Menú',
-    product: 'VYRA ' + (product?.name || ''),
+    brands: 'Comprar por marca',
+    product: product ? label(product) : 'Audífonos',
     bag: 'Tu bolsa (' + units + ')',
     favorites: 'Favoritos',
     search: 'Buscar audífonos',
@@ -312,7 +375,7 @@ export default function Shop() {
           </IconButton>
           <Logo />
           <nav>
-            <a className={!filter ? 'active' : ''} href="/">
+            <a className={!filter && !route ? 'active' : ''} href="/">
               Inicio
             </a>
             <div ref={nav} className="navdrop">
@@ -331,6 +394,7 @@ export default function Shop() {
             >
               Ofertas
             </button>
+            <button onClick={() => show('brands')}>Marcas</button>
             <button onClick={() => show('about')}>Nosotros</button>
           </nav>
           <div className="actions">
@@ -355,8 +419,18 @@ export default function Shop() {
         </div>
       </header>
       <main>
-        {products ? (
-          <Hero products={all} open={open} />
+        {route && products ? (
+          <ProductPage
+            key={route}
+            p={current}
+            all={all}
+            grid={grid}
+            browse={browse}
+            buy={buy}
+            back={() => (history.state?.fromShop ? history.back() : browse())}
+          />
+        ) : products ? (
+          !filter && <Hero products={all} open={open} />
         ) : (
           !error && <div className="loading">Cargando audífonos…</div>
         )}
@@ -365,93 +439,82 @@ export default function Shop() {
             {error} <button onClick={refresh}>Reintentar</button>
           </div>
         )}
-        <section className="wrap catalog" ref={list}>
-          <div className="spread sectiontitle">
-            <h2>
-              {filter === 'Todos'
-                ? 'Todos los audífonos'
-                : filter || (featured.length ? 'Destacados' : 'Audífonos')}
-            </h2>
-            {!filter ? (
-              <button className="link" onClick={() => browse()}>
-                Ver todos <ArrowRight size={19} />
-              </button>
-            ) : (
-              <button className="link" onClick={() => browse('')}>
-                Destacados <ArrowRight size={19} />
-              </button>
-            )}
-          </div>
-          {filter && (
-            <div className="spread filters">
-              <div>
-                {['Todos', ...categories, 'Ofertas'].map((c) => (
-                  <button key={c} aria-pressed={c === filter} onClick={() => browse(c)}>
-                    {c}
-                  </button>
-                ))}
+        {!route && (
+          <section className="wrap catalog" ref={list}>
+            <div className="spread sectiontitle">
+              <h2>
+                {filter === 'Todos'
+                  ? brand || 'Todos los audífonos'
+                  : filter || (featured.length ? 'Destacados' : 'Audífonos')}
+              </h2>
+              {!filter ? (
+                <button className="link" onClick={() => browse()}>
+                  Ver todos <ArrowRight size={19} />
+                </button>
+              ) : (
+                <button className="link" onClick={() => browse('')}>
+                  Destacados <ArrowRight size={19} />
+                </button>
+              )}
+            </div>
+            {filter && (
+              <div className="spread filters">
+                <div>
+                  {['Todos', ...categories, 'Ofertas'].map((c) => (
+                    <button key={c} aria-pressed={c === filter} onClick={() => browse(c, brand)}>
+                      {c}
+                    </button>
+                  ))}
+                </div>
+                <div className="selects">
+                  <label>
+                    <select
+                      aria-label="Filtrar por marca"
+                      value={brand}
+                      onChange={(e) => setBrand(e.target.value)}
+                    >
+                      <option value="">Todas las marcas</option>
+                      {brands.map((b) => (
+                        <option key={b}>{b}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    <SlidersHorizontal size={16} />
+                    <select
+                      value={sort}
+                      onChange={(e) => order(e.target.value)}
+                      aria-label="Ordenar productos"
+                    >
+                      <option value="default">Recomendados</option>
+                      <option value="low">Menor precio</option>
+                      <option value="high">Mayor precio</option>
+                    </select>
+                  </label>
+                </div>
               </div>
-              <label>
-                <SlidersHorizontal size={16} />
-                <select
-                  value={sort}
-                  onChange={(e) => order(e.target.value)}
-                  aria-label="Ordenar productos"
-                >
-                  <option value="default">Recomendados</option>
-                  <option value="low">Menor precio</option>
-                  <option value="high">Mayor precio</option>
-                </select>
-              </label>
-            </div>
-          )}
-          <div className="grid">
-            {shown.map((p) => (
-              <article key={p.id}>
-                <div className="tile">
-                  <button className="photo" onClick={() => open(p)} aria-label={'Ver ' + p.name}>
-                    <img src={p.image} alt={p.name + ' ' + p.color} />
-                  </button>
-                  {(!p.stock || p.previous > 0 || p.isNew) && (
-                    <b className={'tag ' + (p.previous && p.stock ? 'sale' : '')}>
-                      {!p.stock
-                        ? 'Agotado'
-                        : p.previous
-                          ? '-' + Math.round(100 * (1 - p.price / p.previous)) + '%'
-                          : 'Nuevo'}
-                    </b>
-                  )}
-                  {heart(p)}
-                </div>
-                <div className="spread productline">
-                  <button onClick={() => open(p)}>
-                    <h3>VYRA {p.name}</h3>
-                    <small>
-                      {p.category} · {p.color}
-                    </small>
-                  </button>
-                  <IconButton
-                    label={'Agregar ' + p.name}
-                    className="quick"
-                    disabled={Math.min(99, p.stock) <= (cart[p.id] || 0)}
-                    onClick={() => add(p)}
-                  >
-                    <Plus />
-                  </IconButton>
-                </div>
-                <Price p={p} />
-              </article>
-            ))}
-          </div>
-          {products && !shown.length && (
-            <div className="empty">
-              No hay audífonos disponibles en esta sección.{' '}
-              <button className="link" onClick={() => browse()}>
-                Ver todos <ArrowRight />
-              </button>
-            </div>
-          )}
-        </section>
+            )}
+            <Grid items={shown} {...grid} />
+            {products && !shown.length && (
+              <div className="empty">
+                No hay audífonos disponibles en esta sección.{' '}
+                <button className="link" onClick={() => browse()}>
+                  Ver todos <ArrowRight />
+                </button>
+              </div>
+            )}
+          </section>
+        )}
+        {!route && !filter && all.length > 0 && (
+          <HomeMore
+            more={more}
+            expand={expand}
+            all={all}
+            brands={brands}
+            browse={browse}
+            grid={grid}
+          />
+        )}
       </main>
       <footer>
         <div className="wrap spread">
@@ -471,10 +534,20 @@ export default function Shop() {
           onClose={close}
           kind={panel === 'product' ? 'detail' : 'drawer'}
         >
+          {panel === 'brands' && (
+            <div className="mobilelinks">
+              {brands.map((b) => (
+                <button key={b} onClick={() => browse('Todos', b)}>
+                  {b}
+                </button>
+              ))}
+            </div>
+          )}
           {panel === 'menu' && (
             <div className="mobilelinks">
               <a href="/">Inicio</a>
               {menuItems}
+              <button onClick={() => show('brands')}>Marcas</button>
               <button onClick={() => browse('Ofertas')}>Ofertas</button>
               <button onClick={() => show('about')}>Nosotros</button>
             </div>
@@ -500,39 +573,21 @@ export default function Shop() {
                     </li>
                     <li>
                       <BatteryFull />
-                      Hasta {product.hours} h de batería
+                      {duration(product)}
                     </li>
                     <li>
                       <Headphones />
                       {product.stock ? product.stock + ' unidades disponibles' : 'Agotado'}
                     </li>
                   </ul>
-                  <div className="buy">
-                    {Math.min(99, product.stock) > (cart[product.id] || 0) ? (
-                      <>
-                        <Qty
-                          qty={amount}
-                          set={count}
-                          max={Math.min(99, product.stock) - (cart[product.id] || 0)}
-                        />
-                        <button
-                          className="primary"
-                          disabled={amount + (cart[product.id] || 0) > product.stock}
-                          onClick={() => add(product, amount)}
-                        >
-                          Agregar a la bolsa <ShoppingBag size={18} />
-                        </button>
-                      </>
-                    ) : (
-                      <button
-                        className="primary"
-                        disabled={!product.stock}
-                        onClick={() => show('bag')}
-                      >
-                        {product.stock ? 'Ver bolsa' : 'Sin stock'}
-                      </button>
-                    )}
-                  </div>
+                  {buy(product)}
+                  <a
+                    className="link fullproduct"
+                    href={pathFor(product)}
+                    onClick={(e) => details(e, product)}
+                  >
+                    Ver detalles <ArrowRight size={19} />
+                  </a>
                 </div>
               </div>
             ) : (
@@ -544,8 +599,8 @@ export default function Shop() {
                 <input
                   autoFocus
                   type="search"
-                  placeholder="Buscar por modelo, formato o color"
-                  aria-label="Buscar por modelo, formato o color"
+                  placeholder="Buscar por marca, modelo o color"
+                  aria-label="Buscar por marca, modelo o color"
                   value={query}
                   onChange={(e) => search(e.target.value)}
                 />
@@ -555,7 +610,7 @@ export default function Shop() {
                   <button className="rowproduct" onClick={() => open(p)}>
                     <img src={p.image} alt="" />
                     <div>
-                      <b>VYRA {p.name}</b>
+                      <b>{label(p)}</b>
                       <small>
                         {p.category} · {p.color}
                       </small>
@@ -594,7 +649,7 @@ export default function Shop() {
                       <img src={p.image} alt="" />
                       <div className="grow">
                         <b>
-                          {p.name} · {p.color}
+                          {label(p)} · {p.color}
                         </b>
                         <small>
                           {p.qty} × {money(p.price)}

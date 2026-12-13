@@ -50,11 +50,33 @@ try {
   await click('Siguiente');
   await shot('slide2');
   await click('Anterior');
-  await click('Guardar en favoritos H1 Pro');
+  await click('Mostrar más modelos');
+  assert.equal(await p.locator('article').count(), 16);
+  await click('Marcas');
+  await p.getByRole('dialog').getByText('Apple', { exact: true }).click();
+  assert.equal(await p.locator('article').count(), 2);
+  await p.getByRole('button', { name: 'Ver AirPods Pro 3', exact: true }).click();
+  await p.getByRole('link', { name: 'Ver detalles' }).click();
+  await click('Volver');
+  await p.getByRole('heading', { name: 'Apple', exact: true }).waitFor();
+  await p.locator('select[aria-label="Filtrar por marca"]').selectOption('Sony');
+  await click('Guardar en favoritos WH-1000XM5');
   await p.reload();
   await click('Favoritos');
-  await p.getByRole('dialog').getByText('VYRA H1 Pro').click();
+  await p.getByRole('dialog').getByText('Sony WH-1000XM5').click();
   await shot('detail');
+  await p.getByRole('link', { name: 'Ver detalles' }).click();
+  await button('Foto siguiente').waitFor();
+  await p.reload({ waitUntil: 'networkidle' });
+  await shot('product');
+  await click('Foto siguiente');
+  assert.ok((await p.locator('.frame img').getAttribute('src')).endsWith('xm5-2.webp'));
+  await click('Ampliar imagen');
+  await p.getByRole('dialog').getByRole('button', { name: 'Foto siguiente' }).click();
+  await click('Cerrar');
+  await p.setViewportSize({ width: 390, height: 844 });
+  await shot('product-mobile');
+  await p.setViewportSize({ width: 1366, height: 920 });
   await click('Sumar unidad');
   await click('Agregar a la bolsa');
   await click('Finalizar compra');
@@ -64,28 +86,29 @@ try {
   await p.goto(host + '/admin');
   await p.getByLabel('Contraseña').fill(password);
   await click('Ingresar');
-  await button('Editar H1 Pro').waitFor();
+  await button('Editar WH-1000XM5').waitFor();
   await shot('admin');
   let state = await data();
-  assert.equal(state.orders[0].total, 319980);
-  assert.equal(state.products[0].stock, 6);
+  assert.equal(state.orders[0].total, 459980);
+  assert.equal(state.products[0].stock, 3);
   await click('Pedidos');
   await click('Preparar');
   await p.getByText('Preparando', { exact: true }).filter({ visible: true }).first().waitFor();
   await click('Cancelar pedido');
   await click('Sí, cancelar');
   await p.locator('.status.Cancelado').waitFor();
-  assert.equal((await data()).products[0].stock, 8);
+  assert.equal((await data()).products[0].stock, 5);
   await click('Productos');
-  await click('Editar H1 Pro');
+  await click('Editar WH-1000XM5');
   await p.getByLabel('Unidades').fill('2');
   await click('Guardar producto');
   await p.getByRole('dialog').waitFor({ state: 'hidden' });
   assert.equal((await data()).products[0].stock, 2);
-  await click('Ocultar H1 Pro');
-  await button('Mostrar H1 Pro').waitFor();
+  await click('Ocultar WH-1000XM5');
+  await button('Mostrar WH-1000XM5').waitFor();
   await click('Nuevo producto');
   for (const [label, value] of Object.entries({
+    Marca: 'Sony',
     Modelo: 'Prueba',
     Color: 'Azul',
     'Precio CLP': '50000',
@@ -95,11 +118,16 @@ try {
     Descripción: 'Audífonos de prueba',
   }))
     await p.getByLabel(label, { exact: true }).fill(value);
-  await p.locator('input[type=file]').setInputFiles('public/photos/3.webp');
+  await p
+    .locator('input[type=file]')
+    .setInputFiles(['public/audio/xm6-1.webp', 'public/audio/xm6-2.webp']);
+  await click('Usar foto 2 como portada');
   await click('Guardar producto');
   await button('Editar Prueba').waitFor();
   const added = (await data()).products.at(-1);
   assert.ok((await p.request.get(host + added.image)).ok());
+  assert.equal(added.gallery.length, 1);
+  assert.ok((await p.request.get(host + added.gallery[0])).ok());
   await p.setViewportSize({ width: 390, height: 844 });
   await shot('admin-mobile');
   await click('Cerrar sesión');
@@ -108,10 +136,10 @@ try {
   await p.goto(host, { waitUntil: 'networkidle' });
   await click('Abrir menú');
   await click('Ofertas');
-  assert.equal(await p.locator('article').count(), 2);
+  assert.equal(await p.locator('article').count(), 5);
   await click('Buscar');
   await p.getByRole('searchbox').fill('prueba');
-  await p.getByText('VYRA Prueba', { exact: true }).click();
+  await p.getByText('Sony Prueba', { exact: true }).click();
   await click('Agregar a la bolsa');
   await shot('bag-mobile');
   await click('Eliminar Prueba');

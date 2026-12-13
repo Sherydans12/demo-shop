@@ -1,4 +1,6 @@
-# Fotografía de VYRA
+# Archivo de la primera propuesta de VYRA
+
+Estas imágenes corresponden a los modelos ficticios retirados. Las fuentes actuales se encuentran en [el catálogo multimarca](catalogo.md).
 
 Generada con Imagegen integrado. Archivos de distribución en `public/photos`, separados por toma y comprimidos en WebP.
 

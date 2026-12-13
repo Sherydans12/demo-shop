@@ -249,3 +249,31 @@
     gap: 12px;
   }
 }
+.editphotos {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 4px 0 20px;
+}
+.editphotos > div {
+  width: 82px;
+}
+.editor .editphotos img {
+  width: 82px;
+  height: 82px;
+  object-fit: contain;
+  background: var(--paper);
+}
+.editphotos .spread {
+  gap: 0;
+}
+.editphotos .icon {
+  width: 36px;
+  height: 36px;
+}
+.admin .stockrow img {
+  object-fit: contain;
+}
+.editor .editphotos img {
+  object-fit: contain;
+}
